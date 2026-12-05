@@ -1,0 +1,35 @@
+tngxmm.sim.project\_on\_image
+=============================
+
+.. automodule:: tngxmm.sim.project_on_image
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      GEOMETRY_COLUMNS
+      WENDLAND_C2_SUPPORT
+      SINGLE_PIXEL_RADIUS
+      EXACT_KERNEL_RADIUS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      deposit_smoothed
+      generation_cosmology
+      maps_relpath
+      offsets_to_pixels
+      project_weights
+      projected_wendland_c2
+      view_geometry
+      view_geometry_table
+      write_maps
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      ViewGeometry
+   

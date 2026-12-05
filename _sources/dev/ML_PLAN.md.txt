@@ -1,0 +1,51 @@
+# The estimator of the hydrostatic bias: plan
+
+A plan, not code: the stage `ml` of the package is empty. This page says what is intended, what its inputs are and
+where they are, so that the releases can be checked against it.
+
+## What is estimated
+
+For a cluster with a hydrostatic fit, the posterior of y = ln(M_true / M_fit): `m500c_zobs_msun` of the truth over
+`m500_1e14` x 1e14 of the fit ({doc}`../definitions`). The error bar is the width of that posterior and has to be
+calibrated on mocks the model has not seen.
+
+## Two stages
+
+1. Gradient-boosted trees (XGBoost) on scalars and image features, trained five-fold with every view of a halo
+   track (`halo_group`) in one fold. Each training view gets the prediction of the model that did not see its
+   track (out of fold).
+2. A mixture density network that takes the out-of-fold prediction and the inputs and returns a mixture of
+   Gaussians in y for each view. Its calibration is tested on held-out mocks: coverage of the central intervals
+   and the distribution of the probability integral transform.
+
+The split `train` / `val` / `test` of the view table is frozen by track. Folds are drawn inside `train` and `val`;
+`test` is used once, at the end.
+
+## Inputs
+
+The same on both sides, from the same code:
+
+* the image of the view, normalised by the rule of the project ({doc}`RULES`), and the residual of its fit
+  (decision of 2026-12-03), as embeddings or as images;
+* scalars of the fit (redshift, fitted mass and radius, concentration, metallicity, outer pressure, column
+  density) and of the observation (exposure, pn mode, levels of the image).
+
+Never an input: anything of the simulation (the truth table, `m500c_*`, `r500c_*`, the intrinsic luminosity, the
+snapshot, the viewing geometry) and the fit of the paired real observation, whose mass was the pairing key.
+`tngxmm.bank.lint_ml_columns` holds the rule for the columns; as written it also forbids the fitted mass and
+radius, which this plan uses ({doc}`RULES`, "Open").
+
+## Where the inputs are
+
+| Input | Mocks | Real observations |
+|---|---|---|
+| Fit table with QC flags | `results_pass2.csv`, release `fits-pass2-2026-11-30` (fits still arriving) | `real_results_all.csv`, release `results-pass1-2026-11-29` (obsid without leading zeros) |
+| Images as arrays, masks, levels | release `images-pass2-2026-12-03` | not packaged; mosaics in `observations-2026-11-25` and `observations-extra-2026-11-26` |
+| Model and residual of the fit | being made | not made |
+| Truth | release `truth-pass2-fixed-2026-12-03`; `m500c_zobs_msun` also in `views_pass2.csv` | none |
+| Track, split, paired observation | `views_pass2.csv` | |
+
+## Not settled
+
+The filter of the training sample (QC flags, catastrophic fits), the fold table, the cross-fit over observations
+that lend their conditions to views of several splits, and the test of the short chains ({doc}`RULES`, "Open").

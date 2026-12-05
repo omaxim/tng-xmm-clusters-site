@@ -1,0 +1,101 @@
+# Handover, pass 2 of the TNG/FLAMINGO-XMM pipeline (state of 2026-11-30, 23:55 CET)
+
+Written for continuing from a machine that is neither Vera nor Viper. Everything needed is on GitHub in the
+private repository `omaxim/tng-xmm-clusters`; nothing below needs cluster access to read.
+
+## Update, 2026-12-01 02:15
+
+* Six old folders were deleted on Vera (about 600 GB; list in `onepagers/handover_2026-11-30/deleted_2026-12-01.log`
+  on Vera); 539 GB of the 5 TB quota are free.
+* The views of p08, p09 and p11 are now on Vera too: 13 of the 16 pieces (p15, p00 to p11). p12 and p13 are being
+  generated on Viper, p14 is pending there; a loop on the Vera login node (`fits/prepare_piece.sh`, WAIT=1) copies
+  each one over when its Viper job completes and waits if less than 150 GB are free.
+* One more 48 h job a chain: 1908791 (A), 1908792 (B), 1908793 (C), 1908794 (D). With these the queue holds
+  enough time for all 16 pieces, ending around 8 December. 641 fits were on GitHub at 02:15.
+* Where the sections below say that six pieces are not on Vera, read three (p12 to p14).
+
+## In one paragraph
+
+Pass 2 is 29,490 mock observations (4,915 FLAMINGO L1_m8 halos x 6 views), each paired on fitted hydrostatic mass
+with a real XMM observation, generated, source-detected and fitted with the same code and short chains as the 804
+real observations. Views: 13 of 16 pieces done and on GitHub, 1 running, 2 queued on Viper. Fits: four Vera nodes
+running, 48 h jobs queued behind them, about 350 fits done; every job uploads its own fits to GitHub each hour.
+Ten of the 16 pieces have their views on Vera and will be fitted by the queued jobs (about 5 days on four nodes);
+the other six (p08, p09, p11 to p14) do not fit into the 5 TB disk quota on Vera until space is freed.
+
+## Where things are on GitHub
+
+| What | Where |
+|---|---|
+| Code, branch `main` (9d51e5a or later) | `omaxim/tng-xmm-clusters` |
+| How to carry on, product by product | `docs/dev/PASS2_CONTINUE.md` in the repository |
+| Scripts of this run (jobs, uploads, pairing) | `docs/dev/pass2_run/` in the repository |
+| Pass-1 fits (5,000 mocks + 804 observations) and the pairing files | release `results-pass1-2026-11-29` |
+| Pass-2 views, archives of 70 views (`views_pNN_XXXX.tar`, `rest_pNN.tar`, `uploaded_pNN.tsv`) | release `views-pass2-2026-11-29` |
+| Pass-2 fits, one archive a piece and hour (`fits_<piece>_<date_time>.tar`) | release `fits-pass2-2026-11-30` |
+| Observations, responses, earlier mock views | releases listed in `PASS2_CONTINUE.md` |
+
+A fit folder holds `result.json`, `chain.hdf5`, `mass_profile_samples.npz` and `provenance.json`. The table of all
+fits is built from the `result.json` files; no merged table of pass 2 exists yet.
+
+## What runs without anyone logged in
+
+* Vera, four chains of fit jobs, at most four nodes at a time, each job 48 h and starting when the one before ends:
+  * A: 1908515 to 1908518, pieces p15 p03 p07 p11
+  * B: 1908519 to 1908521, pieces p00 p04 p08 p12
+  * C: 1908522 to 1908524, pieces p01 p05 p09 p13
+  * D: 1908525 to 1908527, pieces p02 p06 p10 p14
+  The first job of each chain runs since 23:48.
+* Each job uploads from its compute node with the GitHub login stored in the home directory on Vera. This was
+  seen working at 22:59. It stops working if the account or its home directory is closed, or the login is revoked.
+* A job skips a piece whose views are not on Vera. p15, p00 to p07 and p10 are there. p08, p09 and p11 to p14 are
+  not: the personal quota on `/vera/ptmp` (5 TB, `/usr/lpp/mmfs/bin/mmlsquota -u maoweyssi --block-size auto`)
+  filled at 23:42 while they were copied. The fit jobs of that moment stalled and lost the fits they had in
+  progress (about 290); the incomplete copies were removed, 93 GB are free, and the next jobs of the chains took
+  over. A piece needs 48 GB (`fits/prepare_piece.sh <piece>`); with space freed, the queued jobs fit it without
+  any change.
+* A fit job whose disk fills does not end by itself: its processes stay and the node idles
+  (`srun --jobid=<id> --overlap uptime` shows a load near 1). Cancel it and the next job of its chain starts.
+
+## What depends on login-node processes and may stop
+
+* Viper: job p12 (13849562) running since 21:50, p13 and p14 (13849563, 13849564) pending with no start estimate.
+  Their views are uploaded by three workers on the Viper login node; if those die, the views stay on Viper under
+  `/viper/ptmp1/maoweyssi/tngxmm-indep/local/run/pass2/pNN` and `upload/restart.sh` there starts the workers again.
+* A second fit uploader on the Vera login node; the jobs do not need it.
+
+## Known gaps
+
+* The fits of the last hour of a job that hits its time limit are uploaded by the next job of the chain; for the
+  last job of a chain they would stay on Vera.
+* The short chains are not converged. No error bar of a single fit is to be quoted; a validation of the short
+  chains against reference chains is not done.
+* No rule yet for flagging catastrophic fits (2 of the first 40 differ from pass 1 by more than 0.5 dex).
+* `tngxmm donors pair-projections` does not apply two checks the generation makes (soft-proton rate, PSZ2 filter
+  scale); 29 observations were excluded by hand (`docs/dev/pass2_run/pairing/excluded_all.txt`).
+* Google Cloud: nothing of pass 2 is in the bucket; the login on Vera expired.
+* The simulation cubes (576 GB) are not backed up; they can be streamed again.
+
+## To clean up when convenient (nothing was deleted)
+
+* GitHub login on the Viper login node (`~/.config/gh` there), put there for the uploads.
+* On Viper: `run/pass2_superseded_pairing1` and `_pairing2`. On Vera: `pass2/pairing`, `pass2/pairing2`,
+  `pass2/upload/pieces_discarded_first_try`, `pass2/fits/inputs/*/fitimg_emptied` and `fitimg_links`,
+  `pass2/fits/test`. Views of a piece on Vera (`pass2/fits/inputs/<piece>`, 48 GB) are on GitHub as well and can go once the piece is fitted.
+
+## Standing rules of the project
+
+* Mocks and real observations are fitted with the same code and switches; a change of the fitter means refitting both.
+* No tuned or hand-derived calibration factors.
+* The repository stays private until release; commits and documents carry no tool attribution.
+* Vera: four standard nodes at most for the fits; the large-memory partitions are not used.
+
+## First steps on a new machine
+
+1. `gh repo clone omaxim/tng-xmm-clusters`, read `docs/dev/PASS2_CONTINUE.md`.
+2. Count the fits per piece against 1,843 (1,844 for p00 and p01): from `results_pass2.csv` of the release
+   `fits-pass2-2026-11-30` (22 MB, rebuilt from time to time, so it can lag the archives), or exactly with
+   `gh release download fits-pass2-2026-11-30 -R omaxim/tng-xmm-clusters -p 'fits_*.tar'` and a count of the
+   `result.json` files (tens of GB; about 85 fits are in two archives, with the same values).
+3. Compare with the views in `views-pass2-2026-11-29` (`uploaded_pNN.tsv` lists the views of every archive) to see
+   which pieces still lack views or fits.

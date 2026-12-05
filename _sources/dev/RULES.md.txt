@@ -1,0 +1,33 @@
+# The rules in force
+
+A short list of the rules that hold now, each with the place where it is argued. `DECISIONS.md` is the long
+record, in the order things were decided, with reversals marked where they happened; this page is where to look
+first.
+
+| Rule | In force since | Record |
+|---|---|---|
+| Mocks and real observations are fitted with the same fitter code and switches. A change of the fitter means fitting both sides again. | 2026-11-26 | `DECISIONS.md`, "The fits of the real observations that pass 2 is compared with"; `fitfix` and `code_git_hash` of the fit tables |
+| Mocks are paired with observations on the fitted hydrostatic mass and the redshift, both sides. Literature masses are a check only. | 2026-10-27 | {doc}`../decisions`, section on the pairing |
+| Every R500 that is used (aperture, crop, field of view, scaling, drawn circle) is the one of the hydrostatic fit. | 2026-12-03 | `DECISIONS.md`, "Which R500" |
+| The true mass a fitted mass is compared with is `m500c_zobs_msun`: inside 500 times the critical density at the redshift the view is observed at. | release 1.1 | {doc}`../definitions`, M_true; `pass2_run/images/README.md` |
+| Truth columns of pass 2 come from the release `truth-pass2-fixed-2026-12-03`; four kinetic columns of `obs_meta.json` are superseded. | 2026-12-03 | CHANGELOG, "The bulk velocity of FLAMINGO halos"; `pass2_run/truth/README.md` |
+| Pass 2 is fitted with short chains (136 walkers, 150 + 300 steps). No error bar of a single fit is quoted. | 2026-11-28 | `DECISIONS.md`, "The chains of pass 2: short chains" |
+| An image for a network or a gallery: cameras merged, full native field (648 x 648 at 4 arcsec), SAS sources masked and filled, logarithm, white at the 99th percentile of the central 10 per cent of the field, black at the sky level of the detector rim. | 2026-12-03 | `DECISIONS.md`, "Normalisation of the images ..." and "The image shown to a network or in a gallery ..."; `tngxmm.bank.render_masked` |
+| The network gets the image of a view and the residual of its fit. | 2026-12-03 | `DECISIONS.md`, "Images given to the network" |
+| A split or a fold keeps a halo track (`halo_group`) together; the same halo has another `halo_id` at another snapshot. | release 1.1 | `tngxmm.donors.halo_groups`; `pass2_run/images/README.md` |
+| No factor that is tuned, measured on a replay or derived by hand enters the pipeline: first principles or calibration data only. | 2026-10 | {doc}`../decisions` |
+| Every choice of method has a source, with the passage marked in the evidence ledger; where no source matches exactly, the entry says how the closest ones differ. | 2026-10 | `docs/assumptions/assumptions.yml` |
+
+## Open
+
+* A rule that flags a catastrophic fit, the same on both sides. The QC flags of `tngxmm.massfit.fit_qc` exclude
+  55 per cent of the pass-2 fits made so far (`pass2_run/fits/README.md`); whether they are the training filter is
+  not decided.
+* A test that the error of the short chains lies within the noise.
+* Folds: no halo-fold table is frozen for FLAMINGO, and `donor_fold` is empty for the pass-2 targets (the 152
+  added observations have no donor fold).
+* The column lint of the ML tables (`tngxmm.bank.lint_ml_columns`) forbids every `m500` and `r500` column, the
+  fitted mass included, while the test behind the decision of 2026-12-03 used the fitted mass as a scalar. One of
+  the two has to give.
+* Model and residual images of the fits, for the mocks and for the real observations: being made, not released.
+* The real observations as image arrays with masks and levels, in the layout of the mock images: not made.

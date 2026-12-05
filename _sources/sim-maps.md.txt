@@ -1,0 +1,191 @@
+# Simulation maps on the image grid
+
+A mock image shows a simulated halo along one line of sight, placed on the detector where the paired observation
+had its cluster and rolled by that observation's position angle. `tngxmm.sim.project_on_image` carries any particle
+of the simulation to the pixel of `image_merged.fits` it falls on, so a map made from the simulation (dark-matter
+surface density, gas mass, anything with a weight per particle) lies on the mock image pixel for pixel.
+
+## The mapping
+
+For a particle at the offset `dp` (physical kpc, box axes) from the halo centre:
+
+```text
+a, b   = dp . e_a,  dp . e_b                    sky offsets; e_a, e_b, n of the view's projection
+xs, ys = a / d_A(z_eff),  b / d_A(z_eff)         angles; z_eff = max(z_obs, z_eff_min) of the view
+px     = CLUSTX + (xs cos P - ys sin P) / pix
+py     = CLUSTY + (xs sin P + ys cos P) / pix    P = POSANGLE, pix = 4 arcsec
+```
+
+- `e_a`, `e_b` and the line of sight `n` depend only on the view number and the projection scheme of the campaign
+  (`sim.projection`; pass 2 uses `icosahedral6`, six axes through opposite vertices of an icosahedron):
+  `tngxmm.sim.project_luminosity.projection_basis`.
+- `CLUSTX`, `CLUSTY` (0-indexed pixel of the halo centre) and `POSANGLE` are header keys of the image. They hold the
+  placement on the detector and the roll, which differ from view to view.
+- The halo centre is the one the gas cube was cut about, the SOAP `InputHalos/HaloCentre` of a FLAMINGO halo. The
+  physical offset is the comoving one times the scale factor of the snapshot.
+- The angle uses the redshift the view was observed at (that of the paired observation, which can be far from the
+  snapshot's: 0.60 against 0.40 for one view of pass 2) and the cosmology the photons were placed with: the
+  simulation's own (h = 0.681, Omega_m = 0.306 for FLAMINGO), not the analysis cosmology of the fits. The two
+  differ by 0.4 to 0.5 per cent in distance, one pixel at R500 for a nearby halo. The geometry table and the map
+  headers record the values (`h0_km_s_mpc`, `om0`; `H0`, `OM0`).
+
+This is the path the photons take (`sim.generate_photons`, then `instrument.simulate_instrument.output_pixel`);
+`tests/unit/test_sim_project_on_image.py` compares the two for random positions.
+
+## The geometry table
+
+`tngxmm sim view-geometry` (Kedro node `analysis.view_geometry`) writes one row per view with everything above:
+the three unit vectors, the redshifts, the cosmology, the angular-diameter distance, kpc per pixel, the cluster pixel, the roll,
+and the identity of the halo (simulation, snapshot, halo id, view). Keep this table beside a set of images: with it
+the projection can be redone without the view folders.
+
+```bash
+tngxmm sim view-geometry --views fit_targets.csv --preset v1_flamingo_l1m8_pass2_extra --out view_geometry.csv
+```
+
+## Maps
+
+`tngxmm.sim.halo_maps` makes these maps, each on the pixel grid of the image:
+
+| Map | HDU | Unit | What it is |
+|---|---|---|---|
+| `total_mass` | `TOTAL_SIGMA` | solMass kpc^-2 | dark matter + gas + stars |
+| `dm`, `gas`, `stars` | `DM_SIGMA`, `GAS_SIGMA`, `STAR_SIGMA` | solMass kpc^-2 | surface density of each |
+| `compton_y` | `COMPTON_Y` | none | Compton y from the particles' own `ComptonYParameters` |
+| `xray_sb` | `XRAY_SB` | erg s^-1 pc^-2 | rest-frame 0.5-2 keV luminosity per projected area: intrinsic, no dimming, noise, absorption or instrument |
+| `t_sl` | `T_SL` | keV | spectroscopic-like temperature (Mazzotta et al. 2004) of the hot gas above 0.1 keV, the cut of the SOAP catalogue |
+| `v_los`, `sigma_los` | `V_LOS`, `SIGMA_LOS` | km s^-1 | line-of-sight velocity (positive = receding) and dispersion, X-ray weighted, bulk removed, peculiar velocities only |
+| `metallicity` | `METALLICITY` | none | mass-weighted metal fraction of the hot gas over the solar 0.0134 |
+| `agn_recent` | `AGN_SIGMA` | solMass kpc^-2 | gas heated by AGN feedback within 1 Gyr (the window is a parameter) |
+
+### Smoothing
+
+FLAMINGO is an SPH simulation: a gas particle stands for gas spread over its smoothing kernel, not for a point and
+not for a cell of a mesh. The maps follow FLAMINGO's own (Schaye et al. 2023, appendix A2.1 and table A2):
+
+- Gas quantities are spread over the pixels with the particle's kernel integrated along the line of sight: the
+  Wendland C2 kernel of the simulation (equation 30 of Price 2007), with the support 1.936492 times the smoothing
+  length of the snapshot. A particle whose kernel is smaller than a pixel goes into its pixel.
+- Dark matter and stars are collisionless and are not smoothed: each particle falls into the pixel that contains it.
+- A weighted mean (temperature, velocity, metallicity) is the ratio of two smoothed sums.
+
+Smoothing changes no sum: on three halos the gas, Compton-y and X-ray maps keep the totals of the unsmoothed ones
+to 0.02 per cent. `--smoothing none` (`smoothing: none` in the parameters) puts the gas into single pixels too.
+The snapshot labels the smoothing length "FWHM of the kernel"; with the support above a particle has a median 57.9
+neighbours inside its kernel, FLAMINGO's 58, which is the convention of SWIFT (ledger entry `sim.map_smoothing`).
+
+Hot gas is gas above 10^5 K that is not star-forming. A weighted mean is NaN where it has no weight; a sum without
+particles is 0.
+
+Units were checked against FLAMINGO's own halo catalogue on three halos (2026-12-03): inside R500c the summed
+particles give the catalogue's total, dark-matter, gas, stellar and hot-gas mass, Compton Y, 0.5-2 keV luminosity,
+mass-weighted and spectroscopic-like temperature and metal fraction to 0.1 per cent (the total once the catalogue's
+black holes and neutrinos are added), and the gas centre-of-mass velocity to 0.02 km/s.
+
+The particles come from the FLAMINGO data service, which needs network access (a login node) and the `hdfstream`
+client. That client is in the small `flamingo_stream` environment, which has no pandas or astropy, so the work is in
+steps:
+
+```bash
+# 1. in the flamingo_stream environment: store the fields of the halos, one file per halo
+python -m tngxmm.sim.halo_maps stream view_geometry.csv sim_maps --halo 72 18910215
+
+# 2. in the pipeline environment: the maps of every view, one FITS file per view
+tngxmm sim project-maps --geometry view_geometry.csv --out-root sim_maps --halo 72 18910215
+
+# 3. a figure per view: the journal figure of the maps with the mock image (--layout atlas | hero;
+#    --style plain for every map alone and as contours on the mock)
+tngxmm sim plot-maps --index sim_maps/halo_maps.csv --maps-root sim_maps --geometry view_geometry.csv \
+    --out-dir sim_maps/figures --preset v1_flamingo_l1m8_pass2_extra
+```
+
+Step 1 writes `sim_maps/fields/<snap>/<halo_id>.npz` (offsets from the halo centre in physical kpc, every field in
+physical units). Step 2 (Kedro node `analysis.project_halo_maps`) writes
+`<sim>/<snap>/<halo_id>/view<k>/sim_maps.fits`, one HDU per map, with the WCS, `CLUSTX`, `CLUSTY` and `POSANGLE` of
+the image; `--map` selects maps. Step 3 is the node `analysis.plot_halo_maps`. In an environment that has both
+`hdfstream` and the pipeline, step 2 alone reads the service for any halo that has no stored file.
+
+Cost, measured on three halos of 2, 5 and 9 x 10^14 Msun (2026-12-03): all fields of a halo are read in 10 to 25 s
+with 0.2 to 1.2 GB of transfer and stored in 50 to 210 MB; a map of one view is 0.1 to 1.1 MB as gzip-compressed
+float32. The halo fields can be deleted once the maps are made.
+
+In Python, for a weight of your own:
+
+```python
+import pandas as pd
+from tngxmm.sim.halo_maps import stream_halo_fields
+from tngxmm.sim.project_on_image import ViewGeometry, project_weights
+
+geom = ViewGeometry.from_row(pd.read_csv("view_geometry.csv").iloc[0])
+f = stream_halo_fields(geom.snap, geom.halo_id, half_side_cmpc=5.0)
+sigma = project_weights(f["dm_dp_kpc"], f["dm_mass_msun"], geom) / geom.kpc_per_pixel**2
+```
+
+## The released form: one array file and a table
+
+`tngxmm sim pack-maps` gathers the map files of many views into one compressed array file, in the order of
+`image_id` of the image release, so that row i of every map is the same view as row i of the counts:
+
+```bash
+tngxmm sim pack-maps --index sim_maps/halo_maps.csv --maps-root sim_maps --views views_pass2.csv \
+    --out maps_pass2_p00.npz --table maps_pass2_p00.csv
+```
+
+- The file holds `image_id` and one array (views, 648, 648) per map, as 16-bit floats, with the names, units and
+  encoding of the maps.
+- A positive quantity is stored as `log10(value / peak)`, where `peak` is the largest value of that map in that view;
+  the peaks are the columns `peak_<map>` of the table. Stored that way the numbers lie between about -10 and 0, where
+  16 bits resolve better than 1 per cent of the value over four decades below the peak. Zero is `-inf`, a pixel
+  without a value NaN. `v_los` is signed and stored as it is.
+- `tngxmm.sim.halo_maps.load_packed_maps(file, table, image_id)` returns the maps of a view in their units, and
+  `plot_packed_views` draws the figures from the packed file, its table and the view table alone.
+
+## How well it lines up
+
+Checked on pass 2 (halo 74117377 of snapshot 70, views 0 and 4, 2026-12-03): the emission measure of the streamed
+gas, projected as above, correlates best with the X-ray counts at a shift of (-1, 0) pixels in both views. With the
+roll reversed the correlation falls from 0.64 and 0.73 to 0.41 and 0.59. A mirrored mapping scores nearly the same
+on that halo, which is close to symmetric, so the handedness rests on the code, not on that test; a lopsided halo
+would test it.
+
+## Limits
+
+- No PSF, no exposure or vignetting: the maps are of the simulation, not of an observation.
+- The maps are of the snapshot, the image of `z_obs`: sizes are physical sizes of the snapshot seen at the distance
+  of `z_obs`.
+- Only FLAMINGO L1_m8 is read by `stream_halo_fields`; `project_weights` takes positions from any source.
+- Neutrinos and black holes are not in `total_mass` (0.1 per cent inside R500c).
+- The maps cover the cube read about the halo; the mock was made from the gas of its preset's region (pass 2: a
+  cylinder of radius 4 R500c), so where the frame reaches beyond that radius the maps hold matter the mock never had.
+- The velocity maps hold peculiar velocities; the Hubble flow across the cube is not added.
+
+## Depth of a map, and the two slice maps
+
+Every map above is a sum through the whole cube of particles read for the halo (4 R500c on each side of the
+centre), as an observation integrates along the sightline. A velocity averaged over that depth is what a spectrum
+would give, and it mixes the motions of gas that is megaparsecs apart. Two more maps show the velocity field itself,
+made as the maps of Saha et al. (2026, their figure 1): `v_los_slice` and `sigma_los_slice` are the mass-weighted
+velocity and dispersion of the hot gas (above 10^5.5 K) in a slice 200 kpc thick about the halo centre. The
+thickness is in physical kpc for every halo (ledger entry `sim.map_depth`).
+
+## A whole campaign: one file per map and piece
+
+`tngxmm sim store-maps` makes the maps of every view of a geometry table without a file per view. It reads the
+particles of a halo once from the data service, makes its views in worker processes and writes each map into
+`<root>/<map>/maps_<map>_<piece>.h5`:
+
+| Dataset | Content |
+|---|---|
+| `image_id` | the views of the piece, sorted |
+| `data` | float16, (views, 648, 648), one view per chunk; log10(value / peak) for a positive map, the value for a velocity |
+| `peak` | the peak of each view in the unit of the map (root attribute `unit`) |
+| `done` | whether the view is written |
+
+A run that is interrupted goes on with the first halo that has an unwritten view.
+`tngxmm.sim.halo_maps.load_store_maps(root, piece, image_id)` returns the maps of one view in their units.
+
+```bash
+tngxmm sim store-maps --geometry view_geometry.csv --views views_pass2.csv --out-root maps --workers 6
+```
+
+The command needs the client of the data service (`hdfstream`) on the Python path.

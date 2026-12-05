@@ -1,0 +1,1061 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="tngxmm.viz.schemas" href="tngxmm.viz.schemas.html"><link rel="prev" title="tngxmm.viz.plot_realfit_masses" href="tngxmm.viz.plot_realfit_masses.html">
+
+    <!-- Generated with Sphinx 7.4.7 and Furo 2025.12.19 -->
+        <title>tngxmm.viz.plot_view_maps - tngxmm 1.1.3</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">tngxmm 1.1.3</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
+  
+  <span class="sidebar-brand-text">tngxmm 1.1.3</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">What the pipeline does and produces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../definitions.html">Science definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../simulations.html">Simulations and the ingest stage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../background.html">Instrument background of the mocks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../xmm_simulator_changes.html">Changes to xmm_simulator</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Science status</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../validation.html">Validation status</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples.html">Samples and selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../figures.html">Figures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../realism.html">The realism evaluation and frozen mode</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../assumptions.html">The assumptions ledger</a><input aria-label="Toggle navigation of The assumptions ledger" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../assumptions/OPEN_ITEMS.html">Open items of the assumption ledger</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../assumptions/SENSITIVITY_TESTS.html">Sensitivity and convergence tests of the assumption ledger</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using the pipeline</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../PIPELINE.html">Running the pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../production.html">A production run from the target list to the masses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../when-a-run-stops.html">When a run stops</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../data.html">The data package, bundles and fixtures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../sim-maps.html">Simulation maps on the image grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../LOCAL.html">Running tngxmm on a laptop</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../pipelines/index.html">Pipelines</a><input aria-label="Toggle navigation of Pipelines" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/ingest.html">ingest</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/sim.html">sim</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/instrument.html">instrument</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/donors.html">donors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/obs.html">obs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/photometry.html">photometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/massfit.html">massfit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/bank.html">bank</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/embed.html">embed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/viz.html">viz</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/validation.html">validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/analysis.html">analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/certify.html">certify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/donor_tables.html">donor_tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/realism.html">realism</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pipelines/setup.html">setup</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current has-children"><a class="reference internal" href="tngxmm.html">tngxmm</a><input aria-label="Toggle navigation of tngxmm" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.analysis.html">tngxmm.analysis</a><input aria-label="Toggle navigation of tngxmm.analysis" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.analysis.chain_drift.html">tngxmm.analysis.chain_drift</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.analysis.estimands.html">tngxmm.analysis.estimands</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.analysis.fit_vs_truth.html">tngxmm.analysis.fit_vs_truth</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.analysis.fixed_radius.html">tngxmm.analysis.fixed_radius</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.analysis.pilot_report.html">tngxmm.analysis.pilot_report</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.analysis.pipeline.html">tngxmm.analysis.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.analysis.tables.html">tngxmm.analysis.tables</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.bank.html">tngxmm.bank</a><input aria-label="Toggle navigation of tngxmm.bank" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.assign_donor_folds.html">tngxmm.bank.assign_donor_folds</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.attach_splits.html">tngxmm.bank.attach_splits</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.build_manifest.html">tngxmm.bank.build_manifest</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.cli.html">tngxmm.bank.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.filter_rows.html">tngxmm.bank.filter_rows</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.lint_ml_columns.html">tngxmm.bank.lint_ml_columns</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.pipeline.html">tngxmm.bank.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.render_bank.html">tngxmm.bank.render_bank</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.render_masked.html">tngxmm.bank.render_masked</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.schemas.html">tngxmm.bank.schemas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.bank.write_mosaic.html">tngxmm.bank.write_mosaic</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.certify.html">tngxmm.certify</a><input aria-label="Toggle navigation of tngxmm.certify" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.certify.cli.html">tngxmm.certify.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.certify.pipeline.html">tngxmm.certify.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.certify.queues.html">tngxmm.certify.queues</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.certify.rules.html">tngxmm.certify.rules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.certify.sample.html">tngxmm.certify.sample</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.certify.stage.html">tngxmm.certify.stage</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tngxmm.cites.html">tngxmm.cites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tngxmm.cli.html">tngxmm.cli</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tngxmm.config.html">tngxmm.config</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.core.html">tngxmm.core</a><input aria-label="Toggle navigation of tngxmm.core" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.bundle.html">tngxmm.core.bundle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.campaign_checks.html">tngxmm.core.campaign_checks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.compare_tables.html">tngxmm.core.compare_tables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.cosmology.html">tngxmm.core.cosmology</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.datasets.html">tngxmm.core.datasets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.diskguard.html">tngxmm.core.diskguard</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.fetch.html">tngxmm.core.fetch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.freeze.html">tngxmm.core.freeze</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.hashing.html">tngxmm.core.hashing</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.logging.html">tngxmm.core.logging</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.membudget.html">tngxmm.core.membudget</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.node_queue.html">tngxmm.core.node_queue</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.paths.html">tngxmm.core.paths</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.pool.html">tngxmm.core.pool</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.provenance.html">tngxmm.core.provenance</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.rng.html">tngxmm.core.rng</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.runner.html">tngxmm.core.runner</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.site.html">tngxmm.core.site</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.core.units.html">tngxmm.core.units</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.donor_tables.html">tngxmm.donor_tables</a><input aria-label="Toggle navigation of tngxmm.donor_tables" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.archive.html">tngxmm.donor_tables.archive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.background.html">tngxmm.donor_tables.background</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.catalogue.html">tngxmm.donor_tables.catalogue</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.fwc.html">tngxmm.donor_tables.fwc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.mos_background.html">tngxmm.donor_tables.mos_background</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.pipeline.html">tngxmm.donor_tables.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.provenance.html">tngxmm.donor_tables.provenance</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.qpb_corners.html">tngxmm.donor_tables.qpb_corners</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.rass_sky.html">tngxmm.donor_tables.rass_sky</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.soft_ccd.html">tngxmm.donor_tables.soft_ccd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donor_tables.work.html">tngxmm.donor_tables.work</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.donors.html">tngxmm.donors</a><input aria-label="Toggle navigation of tngxmm.donors" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.assign_donor_folds.html">tngxmm.donors.assign_donor_folds</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.box_report.html">tngxmm.donors.box_report</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.build_active_ccds.html">tngxmm.donors.build_active_ccds</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.build_box_targets.html">tngxmm.donors.build_box_targets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.build_core_offsets.html">tngxmm.donors.build_core_offsets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.build_max_targets.html">tngxmm.donors.build_max_targets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.build_pass1_targets.html">tngxmm.donors.build_pass1_targets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.build_replica_targets.html">tngxmm.donors.build_replica_targets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.build_sim_targets.html">tngxmm.donors.build_sim_targets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.cli.html">tngxmm.donors.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.draw_donor.html">tngxmm.donors.draw_donor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.halo_groups.html">tngxmm.donors.halo_groups</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.max_report.html">tngxmm.donors.max_report</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.pair_fit_mass.html">tngxmm.donors.pair_fit_mass</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.pair_projections.html">tngxmm.donors.pair_projections</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.pair_six_views.html">tngxmm.donors.pair_six_views</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.pipeline.html">tngxmm.donors.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.sample_matched.html">tngxmm.donors.sample_matched</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.schemas.html">tngxmm.donors.schemas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.donors.validate_population.html">tngxmm.donors.validate_population</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.embed.html">tngxmm.embed</a><input aria-label="Toggle navigation of tngxmm.embed" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.embed.cli.html">tngxmm.embed.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.embed.extract_dinov3.html">tngxmm.embed.extract_dinov3</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.embed.extract_embeddings.html">tngxmm.embed.extract_embeddings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.embed.pipeline.html">tngxmm.embed.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.embed.schemas.html">tngxmm.embed.schemas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.embed.write_embeddings.html">tngxmm.embed.write_embeddings</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.ingest.html">tngxmm.ingest</a><input aria-label="Toggle navigation of tngxmm.ingest" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.canonical_source.html">tngxmm.ingest.canonical_source</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.cli.html">tngxmm.ingest.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.cube_io.html">tngxmm.ingest.cube_io</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.descriptor.html">tngxmm.ingest.descriptor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.eagle.html">tngxmm.ingest.eagle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.eagle_remote.html">tngxmm.ingest.eagle_remote</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.loaders.html">tngxmm.ingest.loaders</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.pipeline.html">tngxmm.ingest.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.schema.html">tngxmm.ingest.schema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.simba.html">tngxmm.ingest.simba</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.simba_remote.html">tngxmm.ingest.simba_remote</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.swift.html">tngxmm.ingest.swift</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.swift_remote.html">tngxmm.ingest.swift_remote</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.tng.html">tngxmm.ingest.tng</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ingest.truth.html">tngxmm.ingest.truth</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.instrument.html">tngxmm.instrument</a><input aria-label="Toggle navigation of tngxmm.instrument" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.active_ccds.html">tngxmm.instrument.active_ccds</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.apply_pattern_loss.html">tngxmm.instrument.apply_pattern_loss</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.area_perturbation.html">tngxmm.instrument.area_perturbation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.calibrate_boresight.html">tngxmm.instrument.calibrate_boresight</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.calibration_axis.html">tngxmm.instrument.calibration_axis</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.ccf_select.html">tngxmm.instrument.ccf_select</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.cli.html">tngxmm.instrument.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.compute_ecf.html">tngxmm.instrument.compute_ecf</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.conditions_donor.html">tngxmm.instrument.conditions_donor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.donor_background.html">tngxmm.instrument.donor_background</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.donor_corner_qpb.html">tngxmm.instrument.donor_corner_qpb</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.donor_footprint.html">tngxmm.instrument.donor_footprint</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.donor_inout_sp.html">tngxmm.instrument.donor_inout_sp</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.donor_soft_ccd.html">tngxmm.instrument.donor_soft_ccd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.donor_tables.html">tngxmm.instrument.donor_tables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.effective_area.html">tngxmm.instrument.effective_area</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.fwc_state.html">tngxmm.instrument.fwc_state</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.galactic_column.html">tngxmm.instrument.galactic_column</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.load_responses.html">tngxmm.instrument.load_responses</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.make_exposure_maps.html">tngxmm.instrument.make_exposure_maps</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.measure_oot_streak.html">tngxmm.instrument.measure_oot_streak</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.obs_responses.html">tngxmm.instrument.obs_responses</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.patch_psf.html">tngxmm.instrument.patch_psf</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.pipeline.html">tngxmm.instrument.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.pn_oot_energy.html">tngxmm.instrument.pn_oot_energy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.point_sources.html">tngxmm.instrument.point_sources</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.readout_windows.html">tngxmm.instrument.readout_windows</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.reimage_mock.html">tngxmm.instrument.reimage_mock</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.replay.html">tngxmm.instrument.replay</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.rga_obscuration.html">tngxmm.instrument.rga_obscuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.run_xmm_simulator.html">tngxmm.instrument.run_xmm_simulator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.sas_detect.html">tngxmm.instrument.sas_detect</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.sas_headers.html">tngxmm.instrument.sas_headers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.sas_queue.html">tngxmm.instrument.sas_queue</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.schemas.html">tngxmm.instrument.schemas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.select_pn_mode.html">tngxmm.instrument.select_pn_mode</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.simulate_instrument.html">tngxmm.instrument.simulate_instrument</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.instrument.write_camera_products.html">tngxmm.instrument.write_camera_products</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.ledger.html">tngxmm.ledger</a><input aria-label="Toggle navigation of tngxmm.ledger" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ledger.assumptions.html">tngxmm.ledger.assumptions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ledger.cli.html">tngxmm.ledger.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ledger.proofs.html">tngxmm.ledger.proofs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ledger.report.html">tngxmm.ledger.report</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.massfit.html">tngxmm.massfit</a><input aria-label="Toggle navigation of tngxmm.massfit" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.band_response.html">tngxmm.massfit.band_response</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.build_fit_targets.html">tngxmm.massfit.build_fit_targets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.build_realfit_targets.html">tngxmm.massfit.build_realfit_targets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.build_responses.html">tngxmm.massfit.build_responses</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.build_source_thresholds.html">tngxmm.massfit.build_source_thresholds</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.cache_io.html">tngxmm.massfit.cache_io</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.check_preflight.html">tngxmm.massfit.check_preflight</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.cli.html">tngxmm.massfit.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.cm_prior.html">tngxmm.massfit.cm_prior</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.diagnose_bands.html">tngxmm.massfit.diagnose_bands</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.domain_predict.html">tngxmm.massfit.domain_predict</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.esas_background.html">tngxmm.massfit.esas_background</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.fit_hydrostatic.html">tngxmm.massfit.fit_hydrostatic</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.fit_lists.html">tngxmm.massfit.fit_lists</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.fit_plan.html">tngxmm.massfit.fit_plan</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.fit_psf.html">tngxmm.massfit.fit_psf</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.fit_qc.html">tngxmm.massfit.fit_qc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.guess_mass.html">tngxmm.massfit.guess_mass</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.like_cache.html">tngxmm.massfit.like_cache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.mask_point_sources.html">tngxmm.massfit.mask_point_sources</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.model_shells.html">tngxmm.massfit.model_shells</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.one_minus_b.html">tngxmm.massfit.one_minus_b</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.optimiser_bounds.html">tngxmm.massfit.optimiser_bounds</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.patch_apec.html">tngxmm.massfit.patch_apec</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.pipeline.html">tngxmm.massfit.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.pn_oot.html">tngxmm.massfit.pn_oot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.prepare_images.html">tngxmm.massfit.prepare_images</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.psf_window.html">tngxmm.massfit.psf_window</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.qpb_template.html">tngxmm.massfit.qpb_template</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.render_fit_v4.html">tngxmm.massfit.render_fit_v4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.sample_posterior.html">tngxmm.massfit.sample_posterior</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.schemas.html">tngxmm.massfit.schemas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.massfit.set_molecular_weight.html">tngxmm.massfit.set_molecular_weight</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.ml.html">tngxmm.ml</a><input aria-label="Toggle navigation of tngxmm.ml" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ml.cli.html">tngxmm.ml.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ml.pipeline.html">tngxmm.ml.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.ml.schemas.html">tngxmm.ml.schemas</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.obs.html">tngxmm.obs</a><input aria-label="Toggle navigation of tngxmm.obs" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.build_observations.html">tngxmm.obs.build_observations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.candidate_quality.html">tngxmm.obs.candidate_quality</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.cli.html">tngxmm.obs.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.extra_observations.html">tngxmm.obs.extra_observations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.hydrostatic_bias.html">tngxmm.obs.hydrostatic_bias</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.mass_conversion.html">tngxmm.obs.mass_conversion</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.pipeline.html">tngxmm.obs.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.pps_products.html">tngxmm.obs.pps_products</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.read_observation_meta.html">tngxmm.obs.read_observation_meta</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.reference_masses.html">tngxmm.obs.reference_masses</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="tngxmm.obs.references.html">tngxmm.obs.references</a><input aria-label="Toggle navigation of tngxmm.obs.references" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="tngxmm.obs.references.parsers.html">tngxmm.obs.references.parsers</a></li>
+<li class="toctree-l5"><a class="reference internal" href="tngxmm.obs.references.sources.html">tngxmm.obs.references.sources</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.schemas.html">tngxmm.obs.schemas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.obs.sky_columns.html">tngxmm.obs.sky_columns</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.photometry.html">tngxmm.photometry</a><input aria-label="Toggle navigation of tngxmm.photometry" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.build_obs_centres_guarded.html">tngxmm.photometry.build_obs_centres_guarded</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.build_obs_seed_lx.html">tngxmm.photometry.build_obs_seed_lx</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.catalogue_positions.html">tngxmm.photometry.catalogue_positions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.cli.html">tngxmm.photometry.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.estimate_lx_background.html">tngxmm.photometry.estimate_lx_background</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.find_centre.html">tngxmm.photometry.find_centre</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.measure_apertures.html">tngxmm.photometry.measure_apertures</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.measure_centre_offsets.html">tngxmm.photometry.measure_centre_offsets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.measure_fixed_apertures.html">tngxmm.photometry.measure_fixed_apertures</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.measure_lx.html">tngxmm.photometry.measure_lx</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.measure_mock_lx.html">tngxmm.photometry.measure_mock_lx</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.measure_obs_lx.html">tngxmm.photometry.measure_obs_lx</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.pipeline.html">tngxmm.photometry.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.recentre_photometry.html">tngxmm.photometry.recentre_photometry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.remeasure_campaign_lx.html">tngxmm.photometry.remeasure_campaign_lx</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.photometry.schemas.html">tngxmm.photometry.schemas</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tngxmm.pipeline_registry.html">tngxmm.pipeline_registry</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.realism.html">tngxmm.realism</a><input aria-label="Toggle navigation of tngxmm.realism" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.realism.c2st.html">tngxmm.realism.c2st</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.realism.dino.html">tngxmm.realism.dino</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.realism.features.html">tngxmm.realism.features</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.realism.matching.html">tngxmm.realism.matching</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.realism.pipeline.html">tngxmm.realism.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.realism.report.html">tngxmm.realism.report</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.realism.selection.html">tngxmm.realism.selection</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.realism.split.html">tngxmm.realism.split</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.schemas.html">tngxmm.schemas</a><input aria-label="Toggle navigation of tngxmm.schemas" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.schemas.embeddings.html">tngxmm.schemas.embeddings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.schemas.ids.html">tngxmm.schemas.ids</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.schemas.observing.html">tngxmm.schemas.observing</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.schemas.products.html">tngxmm.schemas.products</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.schemas.signatures.html">tngxmm.schemas.signatures</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.schemas.tables.html">tngxmm.schemas.tables</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tngxmm.settings.html">tngxmm.settings</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.setup.html">tngxmm.setup</a><input aria-label="Toggle navigation of tngxmm.setup" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.setup.pipeline.html">tngxmm.setup.pipeline</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.sim.html">tngxmm.sim</a><input aria-label="Toggle navigation of tngxmm.sim" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.abundances.html">tngxmm.sim.abundances</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.apply_absorption.html">tngxmm.sim.apply_absorption</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.build_apec_table.html">tngxmm.sim.build_apec_table</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.build_box_halos.html">tngxmm.sim.build_box_halos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.catalogue_centre.html">tngxmm.sim.catalogue_centre</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.cli.html">tngxmm.sim.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.compute_apec_spectra.html">tngxmm.sim.compute_apec_spectra</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.compute_hse_mass.html">tngxmm.sim.compute_hse_mass</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.compute_hse_stream.html">tngxmm.sim.compute_hse_stream</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.compute_true_profiles.html">tngxmm.sim.compute_true_profiles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.cutout_gas.html">tngxmm.sim.cutout_gas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.data_inputs.html">tngxmm.sim.data_inputs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.emission.html">tngxmm.sim.emission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.generate_photons.html">tngxmm.sim.generate_photons</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.generate_view.html">tngxmm.sim.generate_view</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.halo_maps.html">tngxmm.sim.halo_maps</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.load_catalog_meta.html">tngxmm.sim.load_catalog_meta</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.load_halo_gas.html">tngxmm.sim.load_halo_gas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.mock_cutout.html">tngxmm.sim.mock_cutout</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.outskirts_convergence.html">tngxmm.sim.outskirts_convergence</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.pipeline.html">tngxmm.sim.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.project_luminosity.html">tngxmm.sim.project_luminosity</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.project_on_image.html">tngxmm.sim.project_on_image</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.project_tngref_map.html">tngxmm.sim.project_tngref_map</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.read_halo_source.html">tngxmm.sim.read_halo_source</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.schemas.html">tngxmm.sim.schemas</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.select_halos.html">tngxmm.sim.select_halos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.snapshots.html">tngxmm.sim.snapshots</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.sph_map.html">tngxmm.sim.sph_map</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.sphere_cutouts.html">tngxmm.sim.sphere_cutouts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.temet_xray.html">tngxmm.sim.temet_xray</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.truth_profile.html">tngxmm.sim.truth_profile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.sim.truth_sphere.html">tngxmm.sim.truth_sphere</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="tngxmm.validation.html">tngxmm.validation</a><input aria-label="Toggle navigation of tngxmm.validation" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.validation.catalogue_moves.html">tngxmm.validation.catalogue_moves</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.validation.closure_grid.html">tngxmm.validation.closure_grid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.validation.ideal_cluster.html">tngxmm.validation.ideal_cluster</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.validation.pipeline.html">tngxmm.validation.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.validation.products.html">tngxmm.validation.products</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.validation.realism.html">tngxmm.validation.realism</a></li>
+</ul>
+</li>
+<li class="toctree-l3 current has-children"><a class="reference internal" href="tngxmm.viz.html">tngxmm.viz</a><input aria-label="Toggle navigation of tngxmm.viz" checked="" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.viz.cli.html">tngxmm.viz.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.viz.doc_figures.html">tngxmm.viz.doc_figures</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.viz.export_pipeline_graph.html">tngxmm.viz.export_pipeline_graph</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.viz.pipeline.html">tngxmm.viz.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.viz.plot_mock_truth.html">tngxmm.viz.plot_mock_truth</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.viz.plot_realfit_masses.html">tngxmm.viz.plot_realfit_masses</a></li>
+<li class="toctree-l4 current current-page"><a class="current reference internal" href="#">tngxmm.viz.plot_view_maps</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tngxmm.viz.schemas.html">tngxmm.viz.schemas</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../decisions.html">Decision log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">tngxmm</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development log</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../dev/index.html">Development log</a><input aria-label="Toggle navigation of Development log" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/STATUS.html">Open work (2026-11-04, updated 2026-11-26)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/INTEGRATION_REPORT.html">Integration of 2026-10-30: report for the author</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/PREREGISTRATION.html">Pre-registered rules of 2026-11-04 (DESIGN v4)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/PILOT.html">The pilot run before the freeze</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/DECISIONS.html">Decision record</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/INTERFACES.html">INTERFACES: the contract between the stages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/KEDRO.html">Kedro pipelines: the map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/LX_CROSS_SIM.html">The L_X-M500c relation across simulations (2026-10-27)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/LX_GAS_EXPLORATION.html">The soft-band luminosity excess: alternatives to the emission model (2026-10-27)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/REFERENCE_LEDGER.html">Reference ledger: claims to verify by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/PSF_WINDOW_VALIDATION.html">The PSF on the mask window and the projection in one product: what changes, by how much, how fast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/REVIEW_RESPONSE_v1.1.3.html">Response to the review of the documentation (release 1.1.2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/PASS2_CONTINUE.html">Pass 2: where everything is and how to carry on (state of 2026-11-30)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/RULES.html">The rules in force</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/ML_PLAN.html">The estimator of the hydrostatic bias: plan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/HANDOVER_2026-11-30.html">Handover, pass 2 of the TNG/FLAMINGO-XMM pipeline (state of 2026-11-30, 23:55 CET)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/pass2_run/README.html">Scripts of the pass-2 run (30 November 2026)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/pass2_run/images/README.html">Images of pass 2 (release images-pass2-2026-12-03)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/pass2_run/fits/README.html">Pass 2: the fits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/pass2_run/truth/README.html">Pass 2: truth of the FLAMINGO halos with the corrected bulk velocity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/pass2_run/maps/README.html">Pass 2: maps of the simulated halos on the grid of the mock images</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-tngxmm.viz.plot_view_maps">
+<span id="tngxmm-viz-plot-view-maps"></span><h1>tngxmm.viz.plot_view_maps<a class="headerlink" href="#module-tngxmm.viz.plot_view_maps" title="Link to this heading">¶</a></h1>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Paper figures of the simulated maps of one mock view of a halo, beside its mock XMM-Newton image.
+
+Two layouts of the same panels are provided by :func:`plot_view_maps`:
+
+``atlas``
+    every map that is given, each with its own colour bar, plus the mock image with the intrinsic X-ray contours and
+    a row of overlays (a few maps as contours on the mock image).  Meant for an appendix or a full-page figure.
+``hero``
+    a large mock panel with the contours of one map (the intrinsic X-ray surface brightness by default; the dark
+    matter or any other map on request), beside a small grid of chosen maps.  Meant for the main text.
+
+The function takes arrays only (the maps in physical units, the normalised mock image and the geometry), so it does
+not care where they are stored: the map files of :func:`tngxmm.sim.halo_maps.project_halo_maps` and the packed array
+files of :func:`tngxmm.sim.halo_maps.pack_maps` are both drawn through it
+(:func:`tngxmm.sim.halo_maps.plot_maps_of_index`, :func:`tngxmm.sim.halo_maps.plot_packed_views`).
+
+Display choices (all of them only change what is drawn, never the numbers):
+
+* Window: a square of ``half_width_r500`` x R500c about the halo centre, shrunk symmetrically when it would leave
+  the frame, so the centre stays in the middle of every panel.
+* Colour limits are measured inside that window, so they follow the halo whatever its mass and redshift:
+
+  - surface densities, Compton y and X-ray surface brightness are shown on a logarithmic stretch whose top is the
+    99.9th percentile of the window and whose bottom is the 2nd percentile of the positive pixels, but never more
+    than ``LOG_RANGE_DEX`` decades below the top (one value per map, see :data:`MAP_STYLE`);
+  - temperature, velocity dispersion and metallicity are linear between the 1st and 99th percentiles;
+  - the line-of-sight velocity is linear and symmetric about zero, +-(98th percentile of |v|), so white means "at
+    the bulk velocity of the gas inside R500c".
+
+* Dark matter and stars are binned particle by particle in the stored maps (one particle, one pixel).  For display
+  they, and the total (which contains them), are smoothed with a Gaussian of ``particle_smooth_kpc`` physical kpc
+  (at least ``MIN_SMOOTH_PX`` pixel).  Gas maps are already spread with the SPH kernel and are shown as stored.
+* Contours are drawn on a copy smoothed with a Gaussian of ``contour_smooth_r500`` x R500c, the same fraction of
+  the halo for every redshift.  Logarithmic maps: every 0.5 dex over the two decades below the peak of the window
+  (1.5 decades for the particle maps, whose lowest levels would trace single subhaloes).  Linear maps: the 50th,
+  84th and 97.5th percentiles of the window.  Velocity: +-half the colour limit, approaching gas dashed.  Each
+  contour takes the hue of its level in the map's own colour map (dark levels lifted so they show on the grey mock,
+  see :func:`_level_colours`), and the levels are marked on that colour bar.
+* In overlays the mock image is shown in grey so that the coloured contours keep the colours of their maps; the
+  large mock panel keeps the inferno colours of the project's renders.
+* Weighted means (temperature, velocity, dispersion, metallicity) are NaN where no gas carries weight; such pixels
+  are drawn in light grey.  Tiny negative values of the smoothed gas maps (round-off of the kernel sums, many
+  decades below the signal) are treated as empty.
+
+Colour maps (all with a monotonic lightness, so they read in grey scale and for colour-blind readers):
+
+==================  ==========================================  =============================================
+group               maps                                        colour map
+==================  ==========================================  =============================================
+collisionless       total, dark matter                          ``slate`` (blue grey, defined here)
+stars               stars                                       ``gold`` (defined here)
+gas mass            gas, gas heated by AGN                      viridis
+thermal SZ          Compton y                                   ``ice`` (defined here)
+X-ray               intrinsic surface brightness, mock image    inferno
+temperature         spectroscopic-like temperature              plasma
+kinematics          v_los / sigma_los                           RdBu_r (diverging) / ``amethyst`` (defined here)
+metals              metallicity                                 cividis
+==================  ==========================================  =============================================
+
+The colour maps defined here are straight lines in CIE L*C*h (lightness rising linearly from black to near white,
+the hue turning slowly), converted to sRGB with the D65 white point.
+
+.. rubric:: References
+
+matplotlib : the figure and its standard colour maps.
+</pre></div>
+</div>
+<p class="rubric">Module Attributes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MAP_ORDER" title="tngxmm.viz.plot_view_maps.MAP_ORDER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAP_ORDER</span></code></a></p></td>
+<td><p>order of the maps in the atlas</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.HDU_NAMES" title="tngxmm.viz.plot_view_maps.HDU_NAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HDU_NAMES</span></code></a></p></td>
+<td><p>HDU names of the maps in <code class="docutils literal notranslate"><span class="pre">sim_maps.fits</span></code> (the <code class="docutils literal notranslate"><span class="pre">MAPS</span></code> table of <code class="docutils literal notranslate"><span class="pre">tngxmm.sim.halo_maps</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MIN_SMOOTH_PX" title="tngxmm.viz.plot_view_maps.MIN_SMOOTH_PX"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MIN_SMOOTH_PX</span></code></a></p></td>
+<td><p>smallest display smoothing of the particle maps [pixel]</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MIN_FILLED_FRACTION" title="tngxmm.viz.plot_view_maps.MIN_FILLED_FRACTION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MIN_FILLED_FRACTION</span></code></a></p></td>
+<td><p>a map whose positive pixels in the window are fewer than this fraction is drawn as &quot;empty&quot;</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MAP_STYLE" title="tngxmm.viz.plot_view_maps.MAP_STYLE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAP_STYLE</span></code></a></p></td>
+<td><p>label, colour map and stretch of every map</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.LIN_CONTOUR_PERCENTILES" title="tngxmm.viz.plot_view_maps.LIN_CONTOUR_PERCENTILES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LIN_CONTOUR_PERCENTILES</span></code></a></p></td>
+<td><p>the median and the upper tail, where the structure of temperature, dispersion and metallicity (hot cores, shocks, enriched plumes) lies</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.ATLAS_OVERLAYS" title="tngxmm.viz.plot_view_maps.ATLAS_OVERLAYS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ATLAS_OVERLAYS</span></code></a></p></td>
+<td><p>maps drawn as contours on the mock in the bottom row of the atlas</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.CONTOUR_LABEL" title="tngxmm.viz.plot_view_maps.CONTOUR_LABEL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CONTOUR_LABEL</span></code></a></p></td>
+<td><p>legend of the contours on the large mock panel</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.HERO_MAPS" title="tngxmm.viz.plot_view_maps.HERO_MAPS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HERO_MAPS</span></code></a></p></td>
+<td><p>maps beside the mock in the hero layout</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.get_cmap" title="tngxmm.viz.plot_view_maps.get_cmap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_cmap</span></code></a>(name)</p></td>
+<td><p>A colour map by name: one defined here or one of matplotlib; NaN drawn in light grey.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.plot_view_maps" title="tngxmm.viz.plot_view_maps.plot_view_maps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_view_maps</span></code></a>(maps, background, *, clust_x, ...)</p></td>
+<td><p>A paper figure of the simulated maps of one view, with the mock image.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.prepare_map" title="tngxmm.viz.plot_view_maps.prepare_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prepare_map</span></code></a>(name, data, win, *, ...)</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MapStyle" title="tngxmm.viz.plot_view_maps.MapStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MapStyle</span></code></a>(label, cmap, scale[, ...])</p></td>
+<td><p>How a map is drawn.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tngxmm.viz.plot_view_maps.Prepared" title="tngxmm.viz.plot_view_maps.Prepared"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Prepared</span></code></a>(name, shown, norm, empty[, ...])</p></td>
+<td><p>A map ready to draw: the displayed array, its normalisation, the contour copy and levels.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MAP_ORDER">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">MAP_ORDER</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('total_mass',</span> <span class="pre">'dm',</span> <span class="pre">'gas',</span> <span class="pre">'stars',</span> <span class="pre">'compton_y',</span> <span class="pre">'xray_sb',</span> <span class="pre">'agn_recent',</span> <span class="pre">'t_sl',</span> <span class="pre">'v_los',</span> <span class="pre">'sigma_los',</span> <span class="pre">'metallicity')</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MAP_ORDER" title="Link to this definition">¶</a></dt>
+<dd><p>order of the maps in the atlas</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.HDU_NAMES">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">HDU_NAMES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'agn_recent':</span> <span class="pre">'AGN_SIGMA',</span> <span class="pre">'compton_y':</span> <span class="pre">'COMPTON_Y',</span> <span class="pre">'dm':</span> <span class="pre">'DM_SIGMA',</span> <span class="pre">'gas':</span> <span class="pre">'GAS_SIGMA',</span> <span class="pre">'metallicity':</span> <span class="pre">'METALLICITY',</span> <span class="pre">'sigma_los':</span> <span class="pre">'SIGMA_LOS',</span> <span class="pre">'stars':</span> <span class="pre">'STAR_SIGMA',</span> <span class="pre">'t_sl':</span> <span class="pre">'T_SL',</span> <span class="pre">'total_mass':</span> <span class="pre">'TOTAL_SIGMA',</span> <span class="pre">'v_los':</span> <span class="pre">'V_LOS',</span> <span class="pre">'xray_sb':</span> <span class="pre">'XRAY_SB'}</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.HDU_NAMES" title="Link to this definition">¶</a></dt>
+<dd><p>HDU names of the maps in <code class="docutils literal notranslate"><span class="pre">sim_maps.fits</span></code> (the <code class="docutils literal notranslate"><span class="pre">MAPS</span></code> table of <code class="docutils literal notranslate"><span class="pre">tngxmm.sim.halo_maps</span></code>)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MIN_SMOOTH_PX">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">MIN_SMOOTH_PX</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.7</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MIN_SMOOTH_PX" title="Link to this definition">¶</a></dt>
+<dd><p>smallest display smoothing of the particle maps [pixel]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MIN_FILLED_FRACTION">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">MIN_FILLED_FRACTION</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0001</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MIN_FILLED_FRACTION" title="Link to this definition">¶</a></dt>
+<dd><p>a map whose positive pixels in the window are fewer than this fraction is drawn as “empty”</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MapStyle">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">MapStyle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cmap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_range_dex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ring</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'w'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/tngxmm/viz/plot_view_maps.html#MapStyle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MapStyle" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>How a map is drawn.  <code class="docutils literal notranslate"><span class="pre">scale</span></code>: log | lin | div.  <code class="docutils literal notranslate"><span class="pre">log_range_dex</span></code>: the largest span of a logarithmic
+stretch.  <code class="docutils literal notranslate"><span class="pre">particles</span></code>: binned particle by particle, smoothed for display.  <code class="docutils literal notranslate"><span class="pre">ring</span></code>: colour of the R500c
+circle on the map.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MapStyle.label">
+<span class="sig-name descname"><span class="pre">label</span></span><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MapStyle.label" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MapStyle.cmap">
+<span class="sig-name descname"><span class="pre">cmap</span></span><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MapStyle.cmap" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MapStyle.scale">
+<span class="sig-name descname"><span class="pre">scale</span></span><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MapStyle.scale" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MapStyle.log_range_dex">
+<span class="sig-name descname"><span class="pre">log_range_dex</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.0</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MapStyle.log_range_dex" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MapStyle.particles">
+<span class="sig-name descname"><span class="pre">particles</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MapStyle.particles" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MapStyle.ring">
+<span class="sig-name descname"><span class="pre">ring</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'w'</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MapStyle.ring" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.MAP_STYLE">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">MAP_STYLE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'agn_recent':</span> <span class="pre">MapStyle(label='$\\Sigma_{\\rm</span> <span class="pre">AGN}$</span> <span class="pre">[M$_\\odot$</span> <span class="pre">kpc$^{-2}$]',</span> <span class="pre">cmap='viridis',</span> <span class="pre">scale='log',</span> <span class="pre">log_range_dex=3.0,</span> <span class="pre">particles=False,</span> <span class="pre">ring='w'),</span> <span class="pre">'compton_y':</span> <span class="pre">MapStyle(label='Compton</span> <span class="pre">$y$',</span> <span class="pre">cmap='ice',</span> <span class="pre">scale='log',</span> <span class="pre">log_range_dex=2.5,</span> <span class="pre">particles=False,</span> <span class="pre">ring='w'),</span> <span class="pre">'dm':</span> <span class="pre">MapStyle(label='$\\Sigma_{\\rm</span> <span class="pre">DM}$</span> <span class="pre">[M$_\\odot$</span> <span class="pre">kpc$^{-2}$]',</span> <span class="pre">cmap='slate',</span> <span class="pre">scale='log',</span> <span class="pre">log_range_dex=2.5,</span> <span class="pre">particles=True,</span> <span class="pre">ring='w'),</span> <span class="pre">'gas':</span> <span class="pre">MapStyle(label='$\\Sigma_{\\rm</span> <span class="pre">gas}$</span> <span class="pre">[M$_\\odot$</span> <span class="pre">kpc$^{-2}$]',</span> <span class="pre">cmap='viridis',</span> <span class="pre">scale='log',</span> <span class="pre">log_range_dex=2.5,</span> <span class="pre">particles=False,</span> <span class="pre">ring='w'),</span> <span class="pre">'metallicity':</span> <span class="pre">MapStyle(label='$Z$</span> <span class="pre">[Z$_\\odot$]',</span> <span class="pre">cmap='cividis',</span> <span class="pre">scale='lin',</span> <span class="pre">log_range_dex=3.0,</span> <span class="pre">particles=False,</span> <span class="pre">ring='w'),</span> <span class="pre">'sigma_los':</span> <span class="pre">MapStyle(label='$\\sigma_{\\rm</span> <span class="pre">los}$</span> <span class="pre">[km</span> <span class="pre">s$^{-1}$]',</span> <span class="pre">cmap='amethyst',</span> <span class="pre">scale='lin',</span> <span class="pre">log_range_dex=3.0,</span> <span class="pre">particles=False,</span> <span class="pre">ring='w'),</span> <span class="pre">'stars':</span> <span class="pre">MapStyle(label='$\\Sigma_\\star$</span> <span class="pre">[M$_\\odot$</span> <span class="pre">kpc$^{-2}$]',</span> <span class="pre">cmap='gold',</span> <span class="pre">scale='log',</span> <span class="pre">log_range_dex=3.0,</span> <span class="pre">particles=True,</span> <span class="pre">ring='w'),</span> <span class="pre">'t_sl':</span> <span class="pre">MapStyle(label='$k_{\\rm</span> <span class="pre">B}T_{\\rm</span> <span class="pre">sl}$</span> <span class="pre">[keV]',</span> <span class="pre">cmap='plasma',</span> <span class="pre">scale='lin',</span> <span class="pre">log_range_dex=3.0,</span> <span class="pre">particles=False,</span> <span class="pre">ring='w'),</span> <span class="pre">'total_mass':</span> <span class="pre">MapStyle(label='$\\Sigma_{\\rm</span> <span class="pre">tot}$</span> <span class="pre">[M$_\\odot$</span> <span class="pre">kpc$^{-2}$]',</span> <span class="pre">cmap='slate',</span> <span class="pre">scale='log',</span> <span class="pre">log_range_dex=2.5,</span> <span class="pre">particles=True,</span> <span class="pre">ring='w'),</span> <span class="pre">'v_los':</span> <span class="pre">MapStyle(label='$v_{\\rm</span> <span class="pre">los}$</span> <span class="pre">[km</span> <span class="pre">s$^{-1}$]',</span> <span class="pre">cmap='RdBu_r',</span> <span class="pre">scale='div',</span> <span class="pre">log_range_dex=3.0,</span> <span class="pre">particles=False,</span> <span class="pre">ring='0.25'),</span> <span class="pre">'xray_sb':</span> <span class="pre">MapStyle(label='$\\Sigma_X^{0.5-2\\,{\\rm</span> <span class="pre">keV}}$</span> <span class="pre">[erg</span> <span class="pre">s$^{-1}$</span> <span class="pre">pc$^{-2}$]',</span> <span class="pre">cmap='inferno',</span> <span class="pre">scale='log',</span> <span class="pre">log_range_dex=4.0,</span> <span class="pre">particles=False,</span> <span class="pre">ring='w')}</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.MAP_STYLE" title="Link to this definition">¶</a></dt>
+<dd><p>label, colour map and stretch of every map</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.LIN_CONTOUR_PERCENTILES">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">LIN_CONTOUR_PERCENTILES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(50.0,</span> <span class="pre">84.0,</span> <span class="pre">97.5)</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.LIN_CONTOUR_PERCENTILES" title="Link to this definition">¶</a></dt>
+<dd><p>the median and the upper tail, where the
+structure of temperature, dispersion and metallicity (hot cores, shocks, enriched plumes) lies</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>percentiles of the window at which linear maps are contoured</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.ATLAS_OVERLAYS">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">ATLAS_OVERLAYS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('dm',</span> <span class="pre">'compton_y',</span> <span class="pre">'t_sl',</span> <span class="pre">'v_los')</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.ATLAS_OVERLAYS" title="Link to this definition">¶</a></dt>
+<dd><p>maps drawn as contours on the mock in the bottom row of the atlas</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.CONTOUR_LABEL">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">CONTOUR_LABEL</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'compton_y':</span> <span class="pre">'Compton</span> <span class="pre">$y$',</span> <span class="pre">'dm':</span> <span class="pre">'$\\Sigma_{\\rm</span> <span class="pre">DM}$</span> <span class="pre">(dark</span> <span class="pre">matter)',</span> <span class="pre">'gas':</span> <span class="pre">'$\\Sigma_{\\rm</span> <span class="pre">gas}$',</span> <span class="pre">'stars':</span> <span class="pre">'$\\Sigma_\\star$',</span> <span class="pre">'total_mass':</span> <span class="pre">'$\\Sigma_{\\rm</span> <span class="pre">tot}$</span> <span class="pre">(total</span> <span class="pre">mass)',</span> <span class="pre">'xray_sb':</span> <span class="pre">'$\\Sigma_X$</span> <span class="pre">(intrinsic,</span> <span class="pre">no</span> <span class="pre">noise)'}</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.CONTOUR_LABEL" title="Link to this definition">¶</a></dt>
+<dd><p>legend of the contours on the large mock panel</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.HERO_MAPS">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">HERO_MAPS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('total_mass',</span> <span class="pre">'gas',</span> <span class="pre">'compton_y',</span> <span class="pre">'t_sl',</span> <span class="pre">'v_los',</span> <span class="pre">'metallicity')</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.HERO_MAPS" title="Link to this definition">¶</a></dt>
+<dd><p>maps beside the mock in the hero layout</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.get_cmap">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">get_cmap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/tngxmm/viz/plot_view_maps.html#get_cmap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tngxmm.viz.plot_view_maps.get_cmap" title="Link to this definition">¶</a></dt>
+<dd><p>A colour map by name: one defined here or one of matplotlib; NaN drawn in light grey.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.Prepared">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">Prepared</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shown</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">empty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contour_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/tngxmm/viz/plot_view_maps.html#Prepared"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tngxmm.viz.plot_view_maps.Prepared" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A map ready to draw: the displayed array, its normalisation, the contour copy and levels.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.Prepared.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#tngxmm.viz.plot_view_maps.Prepared.name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.Prepared.shown">
+<span class="sig-name descname"><span class="pre">shown</span></span><a class="headerlink" href="#tngxmm.viz.plot_view_maps.Prepared.shown" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.Prepared.norm">
+<span class="sig-name descname"><span class="pre">norm</span></span><a class="headerlink" href="#tngxmm.viz.plot_view_maps.Prepared.norm" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.Prepared.empty">
+<span class="sig-name descname"><span class="pre">empty</span></span><a class="headerlink" href="#tngxmm.viz.plot_view_maps.Prepared.empty" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.Prepared.contour_data">
+<span class="sig-name descname"><span class="pre">contour_data</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.Prepared.contour_data" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.Prepared.levels">
+<span class="sig-name descname"><span class="pre">levels</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#tngxmm.viz.plot_view_maps.Prepared.levels" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.prepare_map">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">prepare_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">win</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kpc_per_pixel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r500_px</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particle_smooth_kpc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contour_smooth_r500</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/tngxmm/viz/plot_view_maps.html#prepare_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tngxmm.viz.plot_view_maps.prepare_map" title="Link to this definition">¶</a></dt>
+<dd><div class="highlight-default notranslate"><div class="highlight"><pre><span></span>The displayed array, colour normalisation and contour levels of the map ``name``.
+
+The rules are those of the module docstring: percentiles inside the window ``win``; logarithmic maps between the
+99.9th percentile and max(2nd percentile of the positive pixels, top / 10^log_range_dex); linear maps between
+the 1st and 99th percentiles; the velocity symmetric about zero at the 98th percentile of |v| (rounded up to a
+round number).  A logarithmic map with (almost) no positive pixel in the window is returned with ``empty``.
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tngxmm.viz.plot_view_maps.plot_view_maps">
+<span class="sig-prename descclassname"><span class="pre">tngxmm.viz.plot_view_maps.</span></span><span class="sig-name descname"><span class="pre">plot_view_maps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">maps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clust_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clust_y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kpc_per_pixel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r500_kpc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'atlas'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_obs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m500_msun</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">half_width_r500</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particle_smooth_kpc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">12.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contour_smooth_r500</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.04</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlays</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hero_maps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mock_contours</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'xray_sb'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width_in</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">400</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">formats</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('png',</span> <span class="pre">'pdf')</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/tngxmm/viz/plot_view_maps.html#plot_view_maps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tngxmm.viz.plot_view_maps.plot_view_maps" title="Link to this definition">¶</a></dt>
+<dd><p>A paper figure of the simulated maps of one view, with the mock image.  Returns the path of the first file
+written (<code class="docutils literal notranslate"><span class="pre">out</span></code> with the suffix of <code class="docutils literal notranslate"><span class="pre">formats[0]</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">maps</span></code>: name (<code class="docutils literal notranslate"><span class="pre">total_mass</span></code>, <code class="docutils literal notranslate"><span class="pre">dm</span></code>, <code class="docutils literal notranslate"><span class="pre">gas</span></code>, <code class="docutils literal notranslate"><span class="pre">stars</span></code>, <code class="docutils literal notranslate"><span class="pre">compton_y</span></code>, <code class="docutils literal notranslate"><span class="pre">xray_sb</span></code>, <code class="docutils literal notranslate"><span class="pre">t_sl</span></code>, <code class="docutils literal notranslate"><span class="pre">v_los</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sigma_los</span></code>, <code class="docutils literal notranslate"><span class="pre">metallicity</span></code>, <code class="docutils literal notranslate"><span class="pre">agn_recent</span></code>) -&gt; 2-d array of the physical values on the grid of the mock
+image; any subset.  <code class="docutils literal notranslate"><span class="pre">background</span></code>: the mock image normalised to [0, 1] on the same grid (None: no mock
+panels).  <code class="docutils literal notranslate"><span class="pre">clust_x</span></code>, <code class="docutils literal notranslate"><span class="pre">clust_y</span></code>: 0-indexed pixel of the halo centre; <code class="docutils literal notranslate"><span class="pre">kpc_per_pixel</span></code>: physical kpc per
+pixel; <code class="docutils literal notranslate"><span class="pre">r500_kpc</span></code>: physical R500c.  <code class="docutils literal notranslate"><span class="pre">title</span></code>: a line above the figure (None for none; the redshift and mass
+go into the mock panel when <code class="docutils literal notranslate"><span class="pre">z_obs</span></code> / <code class="docutils literal notranslate"><span class="pre">m500_msun</span></code> are given).</p>
+<p><code class="docutils literal notranslate"><span class="pre">layout</span></code>: <code class="docutils literal notranslate"><span class="pre">atlas</span></code> (every map, its colour bar, the mock with the intrinsic X-ray contours and a row of
+<code class="docutils literal notranslate"><span class="pre">overlays</span></code>) or <code class="docutils literal notranslate"><span class="pre">hero</span></code> (a large mock panel beside <code class="docutils literal notranslate"><span class="pre">hero_maps</span></code>, with the contours of ONE map on the mock:
+<code class="docutils literal notranslate"><span class="pre">mock_contours</span></code>, the intrinsic X-ray surface brightness by default, <code class="docutils literal notranslate"><span class="pre">dm</span></code> for the dark matter, None for none).
+<code class="docutils literal notranslate"><span class="pre">half_width_r500</span></code>: half side of the window in R500c.  <code class="docutils literal notranslate"><span class="pre">particle_smooth_kpc</span></code>: Gaussian sigma of the display
+smoothing of the particle maps (dark matter, stars, total).  <code class="docutils literal notranslate"><span class="pre">contour_smooth_r500</span></code>: Gaussian sigma of the
+contour copies, in R500c.  <code class="docutils literal notranslate"><span class="pre">width_in</span></code>: figure width in inches (7.1 = full page width of MNRAS / A&amp;A).
+<code class="docutils literal notranslate"><span class="pre">formats</span></code>: file types written next to <code class="docutils literal notranslate"><span class="pre">out</span></code>; in the PDF the images are rasterised at <code class="docutils literal notranslate"><span class="pre">dpi</span></code>, text and
+contours stay vector.</p>
+</dd></dl>
+
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="tngxmm.viz.schemas.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">tngxmm.viz.schemas</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="tngxmm.viz.plot_realfit_masses.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">tngxmm.viz.plot_realfit_masses</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; Maxim Oweyssi
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">tngxmm.viz.plot_view_maps</a><ul>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MAP_ORDER"><code class="docutils literal notranslate"><span class="pre">MAP_ORDER</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.HDU_NAMES"><code class="docutils literal notranslate"><span class="pre">HDU_NAMES</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MIN_SMOOTH_PX"><code class="docutils literal notranslate"><span class="pre">MIN_SMOOTH_PX</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MIN_FILLED_FRACTION"><code class="docutils literal notranslate"><span class="pre">MIN_FILLED_FRACTION</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MapStyle"><code class="docutils literal notranslate"><span class="pre">MapStyle</span></code></a><ul>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MapStyle.label"><code class="docutils literal notranslate"><span class="pre">MapStyle.label</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MapStyle.cmap"><code class="docutils literal notranslate"><span class="pre">MapStyle.cmap</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MapStyle.scale"><code class="docutils literal notranslate"><span class="pre">MapStyle.scale</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MapStyle.log_range_dex"><code class="docutils literal notranslate"><span class="pre">MapStyle.log_range_dex</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MapStyle.particles"><code class="docutils literal notranslate"><span class="pre">MapStyle.particles</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MapStyle.ring"><code class="docutils literal notranslate"><span class="pre">MapStyle.ring</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.MAP_STYLE"><code class="docutils literal notranslate"><span class="pre">MAP_STYLE</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.LIN_CONTOUR_PERCENTILES"><code class="docutils literal notranslate"><span class="pre">LIN_CONTOUR_PERCENTILES</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.ATLAS_OVERLAYS"><code class="docutils literal notranslate"><span class="pre">ATLAS_OVERLAYS</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.CONTOUR_LABEL"><code class="docutils literal notranslate"><span class="pre">CONTOUR_LABEL</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.HERO_MAPS"><code class="docutils literal notranslate"><span class="pre">HERO_MAPS</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.get_cmap"><code class="docutils literal notranslate"><span class="pre">get_cmap()</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.Prepared"><code class="docutils literal notranslate"><span class="pre">Prepared</span></code></a><ul>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.Prepared.name"><code class="docutils literal notranslate"><span class="pre">Prepared.name</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.Prepared.shown"><code class="docutils literal notranslate"><span class="pre">Prepared.shown</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.Prepared.norm"><code class="docutils literal notranslate"><span class="pre">Prepared.norm</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.Prepared.empty"><code class="docutils literal notranslate"><span class="pre">Prepared.empty</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.Prepared.contour_data"><code class="docutils literal notranslate"><span class="pre">Prepared.contour_data</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.Prepared.levels"><code class="docutils literal notranslate"><span class="pre">Prepared.levels</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.prepare_map"><code class="docutils literal notranslate"><span class="pre">prepare_map()</span></code></a></li>
+<li><a class="reference internal" href="#tngxmm.viz.plot_view_maps.plot_view_maps"><code class="docutils literal notranslate"><span class="pre">plot_view_maps()</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=cb7bf70b"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>
