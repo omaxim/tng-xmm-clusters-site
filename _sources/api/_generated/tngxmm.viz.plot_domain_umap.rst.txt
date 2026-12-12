@@ -1,0 +1,25 @@
+tngxmm.viz.plot\_domain\_umap
+=============================
+
+.. automodule:: tngxmm.viz.plot_domain_umap
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      COLOUR_LUMINOSITY
+      COLOUR_MASS
+      CONTOUR_SHARES
+      GRIDSIZE
+      DRAW
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      density_levels
+      draw_umap
+      umap_data
+      view_umap_data
+   

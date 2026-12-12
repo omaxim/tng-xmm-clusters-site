@@ -1,0 +1,21 @@
+tngxmm.ml.report
+================
+
+.. automodule:: tngxmm.ml.report
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SUMMARY_COLUMNS
+      POPULATION_COLUMNS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      arm_summary
+      population_summary
+      summarise_arms
+   

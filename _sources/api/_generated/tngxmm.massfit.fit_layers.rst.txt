@@ -1,0 +1,33 @@
+tngxmm.massfit.fit\_layers
+==========================
+
+.. automodule:: tngxmm.massfit.fit_layers
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      LAYER_FORMAT
+      LAYER_ARRAYS
+      DLOGL_TOL
+      RESIDUAL_NPIX
+      FITS_PER_WORKER
+      RESIDUAL_ARTEFACT
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      fit_layers
+      layer_index
+      layer_relpath
+      layers_of
+      load_layers
+      pack_fit_layers
+      relocator
+      render_residual_images
+      residual_frame
+      residual_png_bytes
+      write_fit_layers
+   

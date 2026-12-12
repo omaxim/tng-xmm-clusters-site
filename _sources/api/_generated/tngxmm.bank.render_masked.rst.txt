@@ -1,0 +1,44 @@
+tngxmm.bank.render\_masked
+==========================
+
+.. automodule:: tngxmm.bank.render_masked
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MASKED_RENDER_VERSION
+      UNMASKED_RENDER_VERSION
+      RIM_FRACTION
+      SMOOTH_SIGMA_PX
+      WHITE_PERCENTILE
+      CENTRAL_AREA_FRACTION
+      MASKED_ARTEFACTS
+      UNMASKED_ARTEFACTS
+      RENDER_VERSIONS
+      LEVEL_FLAGS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      central_box
+      coverage_map
+      frame_centres
+      frame_levels
+      masked_render_relpath
+      measure_levels
+      normalise_frame
+      read_masked_frame
+      render_masked_bank
+      rim_sky_level
+      ring_fill
+      smooth_filled
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      MaskedFrame
+   

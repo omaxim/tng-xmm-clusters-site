@@ -1,0 +1,22 @@
+tngxmm.ml.bias
+==============
+
+.. automodule:: tngxmm.ml.bias
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      EDGES_MSUN
+      SPLITS
+      ESTIMATES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      group_bootstrap
+      intrinsic_bias
+      two_biases
+   

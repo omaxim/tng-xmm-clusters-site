@@ -1,0 +1,43 @@
+tngxmm.viz.doc\_figures
+=======================
+
+.. automodule:: tngxmm.viz.doc_figures
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MASS_COLOURS
+      STYLE
+      EXAMPLE_VIEW
+      ESTIMATOR_ARMS
+      INPUTS
+      PAPER_CANDIDATES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check
+      fig_closure
+      fig_convergence
+      fig_estimator_hydrostatic_scale
+      fig_estimator_total_at_fixed_hse
+      fig_estimator_two_biases
+      fig_fit3d_mock
+      fig_fit3d_obs
+      fig_hse_bias_fits
+      fig_hse_bias_truth
+      fig_mock_vs_real
+      fig_network_images
+      fig_pipeline_overview
+      fig_realism
+      fig_samples
+      lx_truth_ratio
+      main
+      make
+      resolve
+      root_dir
+      sha256
+   

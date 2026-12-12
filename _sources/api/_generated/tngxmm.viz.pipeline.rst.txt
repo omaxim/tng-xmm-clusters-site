@@ -1,0 +1,30 @@
+tngxmm.viz.pipeline
+===================
+
+.. automodule:: tngxmm.viz.pipeline
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      create_pipeline
+      domain_umap_data_node
+      domain_weights_data_node
+      lx_mass_data_node
+      map_flow_data_node
+      map_m500_data_node
+      plot_domain_umap_node
+      plot_domain_weights_node
+      plot_estimator_node
+      plot_fit3d_node
+      plot_flowcharts_node
+      plot_lensing_node
+      plot_lx_mass_node
+      plot_map_flow_node
+      plot_map_m500_node
+      plot_map_net_node
+      plot_mass_scale_node
+      plot_two_biases_node
+      render_fits
+   

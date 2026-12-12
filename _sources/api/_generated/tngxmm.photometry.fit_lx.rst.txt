@@ -1,0 +1,25 @@
+tngxmm.photometry.fit\_lx
+=========================
+
+.. automodule:: tngxmm.photometry.fit_lx
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      OBS_SWITCHES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check_seed
+      fit_jobs
+      lx_by_image
+      measure_fit
+      measure_fit_lx
+      mock_fit_jobs
+      obs_fit_jobs
+      read_fit_lx
+   

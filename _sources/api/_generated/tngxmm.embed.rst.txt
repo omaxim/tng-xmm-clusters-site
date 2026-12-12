@@ -1,0 +1,20 @@
+tngxmm.embed
+============
+
+.. automodule:: tngxmm.embed
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   cli
+   embed_views
+   extract_dinov3
+   extract_embeddings
+   frames
+   pipeline
+   schemas
+   write_embeddings

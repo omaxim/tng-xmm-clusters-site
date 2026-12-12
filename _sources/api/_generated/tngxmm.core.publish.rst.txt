@@ -1,0 +1,16 @@
+tngxmm.core.publish
+===================
+
+.. automodule:: tngxmm.core.publish
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      load_spec
+      pack
+      publish
+      remote_assets
+      sha256
+   

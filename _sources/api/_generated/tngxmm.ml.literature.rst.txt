@@ -1,0 +1,25 @@
+tngxmm.ml.literature
+====================
+
+.. automodule:: tngxmm.ml.literature
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      QUANTITIES
+      PUBLISHED_QUANTITY
+      ROLE_ORDER
+      POOLED_LENSING
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      cluster_estimates
+      compare_literature
+      literature_values
+      planck_2013_one_minus_b
+      this_work_ratios
+   

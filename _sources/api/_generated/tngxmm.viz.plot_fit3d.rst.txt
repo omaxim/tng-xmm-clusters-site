@@ -1,0 +1,19 @@
+tngxmm.viz.plot\_fit3d
+======================
+
+.. automodule:: tngxmm.viz.plot_fit3d
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DEX
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      plot_fit3d
+      plot_fit3d_of_index
+   

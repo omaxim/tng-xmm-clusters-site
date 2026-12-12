@@ -1,0 +1,30 @@
+# ingest
+
+```{eval-rst}
+.. automodule:: tngxmm.ingest.pipeline
+   :noindex:
+   :no-members:
+```
+
+Run it with ``kedro run --pipeline ingest``.  The stage is the only one that knows a simulation's file format: its
+node dispatches each planned run to the loader of the preset's simulation (`tngxmm.ingest.loaders`) and returns one
+record per run and snapshot.  Every later node is the same for every simulation ({doc}`/simulations`).  The nodes
+below are generated from the registry; datasets without a catalog entry stay in memory between nodes.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} ingest
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} ingest
+```
+
+## Nodes
+
+```{kedro-pipeline} ingest
+```

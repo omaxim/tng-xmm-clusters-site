@@ -1,0 +1,27 @@
+tngxmm.bank
+===========
+
+.. automodule:: tngxmm.bank
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   assign_donor_folds
+   attach_splits
+   build_manifest
+   cli
+   filter_rows
+   lint_ml_columns
+   obs_release_table
+   pack_frames
+   pipeline
+   render_bank
+   render_masked
+   schemas
+   source_tables
+   view_table
+   write_mosaic

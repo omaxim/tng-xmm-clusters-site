@@ -1,0 +1,25 @@
+tngxmm.ml.population
+====================
+
+.. automodule:: tngxmm.ml.population
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      FEATURES
+      MOCK_COLUMNS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      balance
+      domain_score
+      e_of_z
+      lx_offsets
+      match_population
+      matching_weights
+      weighted_auc
+   

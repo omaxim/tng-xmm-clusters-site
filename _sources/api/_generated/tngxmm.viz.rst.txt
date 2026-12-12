@@ -1,0 +1,31 @@
+tngxmm.viz
+==========
+
+.. automodule:: tngxmm.viz
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   cli
+   doc_figures
+   export_pipeline_graph
+   figure_data
+   pipeline
+   plot_domain_umap
+   plot_domain_weights
+   plot_estimator
+   plot_fit3d
+   plot_flowcharts
+   plot_lx_mass
+   plot_map_flow
+   plot_map_m500
+   plot_map_net
+   plot_mass_scale
+   plot_mock_truth
+   plot_realfit_masses
+   plot_view_maps
+   schemas

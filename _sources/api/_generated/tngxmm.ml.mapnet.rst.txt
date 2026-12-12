@@ -1,0 +1,48 @@
+tngxmm.ml.mapnet
+================
+
+.. automodule:: tngxmm.ml.mapnet
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      FEATURES
+      BANDS_KEV
+      BAND_FEATURES
+      MASS_MAPS
+      SIGNED_MAPS
+      FLOOR_DEX
+      LOGVAR_RANGE
+      CACHE_ARRAYS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      build_unet
+      denormalise
+      evaluate
+      features
+      load_cache
+      load_copies
+      load_model
+      load_pairs
+      load_view_weights
+      main
+      map_loss
+      map_loss_per_view
+      pick_device
+      predict
+      radius_grid
+      run_prediction
+      run_scoring
+      run_training
+      save_cache
+      save_maps
+      score_maps
+      score_other
+      target_norm
+      train
+   

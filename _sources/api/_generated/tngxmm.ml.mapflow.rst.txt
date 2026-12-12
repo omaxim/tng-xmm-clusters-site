@@ -1,0 +1,28 @@
+tngxmm.ml.mapflow
+=================
+
+.. automodule:: tngxmm.ml.mapflow
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      ERGOML_AUG
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      augment_frames
+      build_flow
+      dihedral
+      fit_basis
+      frame_batch
+      frame_data
+      load_flow
+      run_flow_m500
+      run_flow_training
+      sample_m500
+      train_flow
+   

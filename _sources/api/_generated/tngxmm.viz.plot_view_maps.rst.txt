@@ -1,0 +1,36 @@
+tngxmm.viz.plot\_view\_maps
+===========================
+
+.. automodule:: tngxmm.viz.plot_view_maps
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MAP_ORDER
+      HDU_NAMES
+      MIN_SMOOTH_PX
+      MIN_FILLED_FRACTION
+      MAP_STYLE
+      LIN_CONTOUR_PERCENTILES
+      ATLAS_OVERLAYS
+      CONTOUR_LABEL
+      HERO_MAPS
+      CONTOUR_SHORT
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      get_cmap
+      plot_view_maps
+      prepare_map
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      MapStyle
+      Prepared
+   

@@ -1,0 +1,27 @@
+# realism
+
+```{eval-rst}
+.. automodule:: tngxmm.realism.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline realism`; catalog `conf/base/catalog/realism.yml`.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} realism
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} realism
+```
+
+## Nodes
+
+```{kedro-pipeline} realism
+```

@@ -1,0 +1,51 @@
+# Data releases of pass 2
+
+The products of the pass-2 run (29,490 mock views: six projections of each of 4,915 FLAMINGO L1_m8 halo-snapshots,
+each under a different real XMM-Newton observation; {doc}`samples`) are attached to GitHub releases of the
+repository. Each release has a description page with its files, columns and caveats; this page says what each one
+holds and which step of the pipeline made it. The rules the products follow (which mass is true, which R500 is used,
+how an image is normalised) are on {doc}`dev/RULES`; the estimator that reads them, with a table of where each of
+its inputs is for mocks and for real observations and its results, is {doc}`dev/ML_PLAN`, and the map network is
+{doc}`dev/MAP_NET`.
+
+| Release | What it holds | Made by | Description |
+|---|---|---|---|
+| `results-pass1-2026-11-29` | the pass-1 fits of 5,000 mocks and the fits of the real observations that pass 2 is compared with (`real_results_all.csv`), with chains; the pairing of pass 2 and its target list | {doc}`pipelines/massfit` (`tngxmm massfit fit-hydrostatic`); `tngxmm donors pair-projections` | {doc}`dev/PASS2_CONTINUE` |
+| `views-pass2-2026-11-29` | the view folders: per-camera images, exposure maps, SAS source lists (about 700 GB) | {doc}`pipelines/sim` (`campaign run`) and {doc}`pipelines/instrument` (`tngxmm instrument sas-queue`) | {doc}`dev/PASS2_CONTINUE` |
+| `fits-pass2-2026-11-30`, `fits-pass2-rest-2026-12-06` | the hydrostatic fit of every view and one table of all of them with the QC flags (`results_pass2.csv`) | {doc}`pipelines/massfit` (`tngxmm massfit fit-hydrostatic`); the table by a script of the run | {doc}`dev/pass2_run/fits/README` |
+| `images-pass2-2026-12-03` | the merged 0.5-2 keV image of every view as an array with its coverage and source masks, the view table (truth, levels of the normalisation, viewing geometry), and the function that normalises an image as the pipeline does | {doc}`pipelines/bank` (`tngxmm bank levels`) and `tngxmm sim view-geometry`; packed by a script of the run | {doc}`dev/pass2_run/images/README` |
+| `truth-pass2-fixed-2026-12-03` | the truth profiles and truth columns of every view, recomputed with the corrected bulk velocity of the FLAMINGO halos | a script of the run, from the cubes | {doc}`dev/pass2_run/truth/README` |
+| `maps-pass2-<map>-2026-12-04` (13) | thirteen maps of the simulated halo on the pixel grid of each mock image: surface densities, Compton y, X-ray surface brightness, temperature, velocities, metallicity, gas heated by AGN | `tngxmm sim store-maps` ({doc}`sim-maps`) | {doc}`dev/pass2_run/maps/README` |
+| `fitlayers-pass2-2026-12-06` | per fit: the image the fit used, the best-fit model on the same pixels and the residual significance (format 1; format 2, with the cluster surface, is being made) | `tngxmm.massfit.render_fit_v4.rebuild_fit`, by a script of the run | {doc}`dev/pass2_run/layers/README` |
+| `embeddings-pass2-2026-12-06` | DINOv3 ViT-S/16 embeddings of the masked image and of the fit residual of every view; the unmasked image of every view; the three images of 801 real observations | scripts of the run, with the preprocessing of `tngxmm.embed.extract_dinov3`; the additions by `tngxmm embed views` | {doc}`dev/pass2_run/embeddings/README` |
+| `map-pairs-pass2-2026-12-08` | the frames of every fit at 64 pixels (no bands; targets total mass, dark matter, gas, Compton y), the observations, `mapnet.py` that runs by itself and the first network | `tngxmm ml map-pairs --npix 64` | the notes of the release |
+| `map-pairs128-pass2-2026-12-09` | the frames of every fit at 128 pixels with the per-band inputs and all 13 simulation maps as targets, by split (training, validation, test) in parts of 1,400 views, and the observations | `tngxmm ml map-pairs`, `map-add-targets`, `pack-pairs` | {doc}`dev/pass2_run/map_pairs128/README` |
+| `observations-pass2-2026-12-07` | the 802 fitted observations in the layout of the mocks: image arrays with masks, the table of the observations, the fit table with the QC flags, data, model and residual of every fit, and the three rendered images | `tngxmm bank levels`, `tngxmm bank pack-frames`, `tngxmm massfit fit-table`, `tngxmm massfit fit-layers`, `tngxmm massfit residual-images`, `tngxmm bank render-masked` | {doc}`dev/pass2_run/observations/README` |
+| `ml-results-pass2-2026-12-09` | the luminosity of every fit (inside and in 0.15-1 fitted R500), the estimator tables, arms and population weights, the five map networks, the four flow runs, the deprojected masses, the cylinders, the out-of-domain scores and the public lensing maps used | `photometry.measure_fit_lx`, `ml.*` nodes; published by `tngxmm data publish releases/ml-results-pass2-2026-12-09.yml` | {doc}`dev/pass2_run/ml_results/README` |
+| `figure-data-pass2-2026-12-09` | what each figure of the map network, the flow and the luminosity draws (8 MB): every such figure is redrawn from it alone | `viz.map_flow_data`, `viz.map_m500_data`, `viz.lx_mass_data`; `tngxmm data publish releases/figure-data-pass2-2026-12-09.yml` | {doc}`dev/pass2_run/figure_data/README` |
+| `pairs-augment-pass2-2026-12-09` | the fit-free pairs (every mock view and observation on a +-2 Mpc frame, band inputs only, the 13 maps as targets, the fit as auxiliary targets; 30 GB) and two augmented copies of every training view of the 128-pixel pairs (thinned to a shorter exposure; fainter sources let through; 19 GB) | `ml.build_fitfree_pairs`, `ml.build_obs_fitfree_pairs`, `ml.augment_views`; `tngxmm data publish releases/pairs-augment-pass2-2026-12-09.yml` | {doc}`dev/pass2_run/pairs_augment/README` |
+
+Three of these products were made by scripts kept with the run (`docs/dev/pass2_run/`) and not by a node or a
+command of the package: the fit layers, the residual images with the embeddings, and the recomputed truth. The
+package has since gained the nodes and commands for the first two: `analysis.fit_layers` (`tngxmm massfit
+fit-layers`), `analysis.residual_images` (`tngxmm massfit residual-images`), `analysis.pack_fit_layers` (`tngxmm
+massfit pack-layers`) and `embed.embed_views` (`tngxmm embed views`, ViT-S/16, 384 numbers per image; the
+embeddings README says it reproduces the two released files bit for bit). The node `embed.extract_embeddings` is a
+different product: the ViT-H+/16 embeddings (1,280 numbers) of the image bank. The recomputed truth is now
+`analysis.recompute_truth` (`tngxmm sim recompute-truth`): on a sample of 12 halos it gives the 72 released rows
+of truth columns and every dataset of the profiles exactly. The tables of the image and observation releases are
+package code too, each rebuilt byte for byte (2026-12-10): `views_pass2.csv` (`bank.build_view_catalogue`,
+`bank.build_view_table`; `tngxmm bank view-catalogue`, `view-table`), the two source tables
+(`bank.collect_source_tables`, `tngxmm bank source-tables`; the same rows, gzipped anew) and
+`observations_pass2.csv` (`bank.build_obs_release_table`, `tngxmm bank obs-table`); `normalise.py` gives the
+pipeline's images pixel for pixel (`tests/unit/test_bank_release_normalise.py`). Only the format-1 files of
+`fitlayers-pass2-2026-12-06` cannot be made again by the package, which writes format 2 (in the observations
+release and in `fit_layers2` of the run). The released fit table with its QC flags was made by a script of the run (`build_fit_table.py`); the
+package now builds the same columns with `analysis.fit_table` (`tngxmm massfit fit-table`).
+
+The fits are final: there is no refit of pass 2 or of the real observations, and a problem found in them is flagged,
+not fixed ({doc}`decisions`, 2026-12-06). The first such flag marks the 761 views in which the core of the cluster was
+masked as a point source (`core_point_detected`, `core_masked_render`, `core_masked_fit` of the view and fit tables).
+
+The images and responses of the real observations are in the releases `observations-2026-11-25` and
+`observations-extra-2026-11-26` ({doc}`data`).

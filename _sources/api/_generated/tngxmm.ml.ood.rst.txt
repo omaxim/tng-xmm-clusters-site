@@ -1,0 +1,16 @@
+tngxmm.ml.ood
+=============
+
+.. automodule:: tngxmm.ml.ood
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      neighbour_ratio
+      ood_scores
+      ood_tables
+      representation_scores
+      view_ood_tables
+   

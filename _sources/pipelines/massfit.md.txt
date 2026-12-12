@@ -1,0 +1,27 @@
+# massfit
+
+```{eval-rst}
+.. automodule:: tngxmm.massfit.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline massfit`; catalog `conf/base/catalog/massfit.yml`.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} massfit
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} massfit
+```
+
+## Nodes
+
+```{kedro-pipeline} massfit
+```

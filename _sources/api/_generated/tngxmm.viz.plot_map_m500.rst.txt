@@ -1,0 +1,33 @@
+tngxmm.viz.plot\_map\_m500
+==========================
+
+.. automodule:: tngxmm.viz.plot_map_m500
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      ESTIMATOR
+      FLOW_COLOURS
+      HSE
+      DRAW
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      cylinder_data
+      draw_cylinder_vs_total
+      draw_flow_compare
+      draw_m500_test
+      draw_scale_transfer
+      flow_compare_data
+      m500_test_data
+      m500_test_table
+      plot_cylinder_vs_total
+      plot_m500_test
+      plot_scale_transfer
+      scale_transfer_data
+      scores_by_fit_state
+   

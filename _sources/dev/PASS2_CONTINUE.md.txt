@@ -1,0 +1,104 @@
+# Pass 2: where everything is and how to carry on (state of 2026-11-30)
+
+Written before a possible loss of access to the cluster Vera. Everything needed to continue elsewhere is in
+GitHub releases of this repository; nothing below needs Vera.
+
+Since 2026-12-06 every one of the 29,490 views is fitted, and the fits are final (no refit, {doc}`RULES`). The
+sections on the running fits ("State on 2026-11-30") describe how the run was made; the products and their
+releases are listed on {doc}`../releases`.
+
+## What exists
+
+| Product | Amount | Where |
+|---|---|---|
+| Pass-1 fits, mocks (5,000) and real observations (804), with chains | 11 GB | release `results-pass1-2026-11-29` |
+| Pairing of pass 2 and its target list (29,490 views of 4,915 halos, 657 observations) | 5 files | same release: `pairs_*`, `targets_*`, `left_out_*`, `excluded_*.txt` |
+| Pass-2 views: images, exposure maps, source lists | about 700 GB, 24 MB a view | release `views-pass2-2026-11-29`, `views_pNN_XXXX.tar` |
+| Fit targets and queues of a piece of views | small | same release, `rest_pNN.tar` |
+| Which view is in which archive | 16 tables | same release, `uploaded_pNN.tsv` |
+| Pass-2 fits, all 29,490 | | releases `fits-pass2-2026-11-30` and `fits-pass2-rest-2026-12-06`; one table of all of them, with the QC flags: `results_pass2.csv` in the first (`docs/dev/pass2_run/fits/README.md`) |
+| Images of all 29,490 views as arrays (counts, coverage, source masks), with the truth, the levels of the normalisation and the viewing geometry of every view | 2.1 GB with the source tables | release `images-pass2-2026-12-03` (`docs/dev/pass2_run/images/README.md`) |
+| Truth of the pass-2 halos with the corrected bulk velocity: profiles and the truth columns of every view | 1.1 GB | release `truth-pass2-fixed-2026-12-03` (`docs/dev/pass2_run/truth/README.md`); it replaces four kinetic columns of `obs_meta.json` |
+| Thirteen maps of every view from the simulation particles, on the pixel grid of the mock image (masses, Compton y, X-ray, temperature, velocities, metallicity) | 97 GB in 13 releases | releases `maps-pass2-<map>-2026-12-04` (`docs/dev/pass2_run/maps/README.md`) |
+| Responses and images of the real observations | | releases of 2026-11-25 and 2026-11-26 (docs/dev/STATUS.md) |
+
+The target list is cut in 16 pieces, p00 to p15 (sorted by snapshot, halo and view, then every sixteenth row):
+`lists/targets_pass2_pNN.csv` next to the runs. p15 was generated on Vera, the others on Viper.
+
+Two groups of observations are not offered as partners, because the generation refuses them
+(`excluded_no_soft_proton_rate.txt`, 23: no measured MOS1 soft-proton rate and no donor fold to take one from;
+`excluded_no_psz2_filter_scale.txt`, 6: a PSZ2 entry without `theta500_sz_arcmin` in `catalogue_positions_v4.csv`).
+`tngxmm donors pair-projections` does not make these two checks itself; they were passed with `--exclude-obsid`.
+
+## Getting the views back
+
+```bash
+gh release download views-pass2-2026-11-29 -R omaxim/tng-xmm-clusters -p 'views_p15_*.tar' -p 'rest_p15.tar' -p 'uploaded_p15.tsv'
+mkdir -p p15/tree && for f in views_p15_*.tar; do tar -xf $f -C p15/tree; done
+tar -xf rest_p15.tar -C p15          # tree/fit, tree/fitimg, tree/sas, the result tables of the generation
+```
+
+A view is `tree/flamingo_l1m8/<snap>/<halo>/view<k>/`. An archive holds 70 views (the last one of a piece fewer).
+One archive was downloaded again and compared file by file with its source on 2026-11-30.
+
+## Fits
+
+Pass 2 is fitted with the code and switches of the fits of the real observations (commit 6c792b9; the fitter
+modules of later commits on `main` up to ae244ee are identical), with the quick chains: 136 walkers, 150 + 300 steps.
+These chains are not converged and are known to be too narrow. No error bar of a single fit is to be quoted from
+them; the mass is an input of the network and the width comes from its posterior.
+
+One line of a fit plan (`slurm/fits.sh`, `slurm/fits_vera.sh`, `slurm/viper_fits.sh`), for piece p15:
+
+```
+pass2 <targets csv> <tree>/fitimg <work dir> 72 <seed cache>/mbproj2d_cache --preset v1_flamingo_l1m8_pass2_extra --seed 20261008 --crop-r500 3 --fallback-bg-prior-dex 0.3 --resp <responses_v1> --order as-listed --fitfix psf_eval=window,projection=matrix --worker-caches <cache dir>
+```
+
+with `QUICK=1 PER_FIT_TIMEOUT_S=140000`, the data package `data_v1p2` and the per-observation responses
+`responses_obs_v2`. The targets are `tree/fit/pieces/targets_000.csv` of the piece; their column `view_dir` holds
+the path of the machine the piece was made on and has to be rewritten after a move. A job resumes: a fit with a
+`result.json` is kept. About 41 fits an hour on a 72-core node; all 29,490 fits are about 720 node-hours.
+
+The fit tree of a piece (`tree/fitimg`) is links into the view folders, and the fitter finds the source list and
+the merged image of a view from the resolved link, one level above `percam/`. A piece moved to another machine
+therefore needs its view folders (`tree/flamingo_l1m8`) and a fit tree whose links point to them; copies of the
+per-camera files alone make every fit stop in the preparation. Two fits on a login node for a few minutes show
+whether a moved piece is complete.
+
+A fit worker grows by about 0.3 GB for every fit it has finished, so 72 workers cannot run a whole piece in one
+go on a 250 GB node. The 48 h jobs on Vera run a piece in chunks of targets, each chunk one call of
+`slurm/fits_vera.sh` with the plan line above and that chunk's targets. A chunk ends only with its slowest fit,
+and a few fits take many hours (one spent six hours before its chain started), which left a node with 70 idle
+cores for hours at the end of every chunk: about 30 fits an hour a node instead of 41. Since 2026-12-01 the jobs
+use `fits48b.sh`: chunks of 216 targets, the next chunk starts once at most 12 fits of the running one are
+unfinished, at most two chunks are alive at a time, and the two use different worker caches (`caches/<piece>`
+and `caches/<piece>_b`), because a starting worker removes every lock in its cache slot.
+
+State on 2026-11-30 23:20: four Vera nodes fit p15, p00, p01 and p02 (targets in random order, so the first fits
+span all snapshots); 270 fits are done. Behind each node 48 h jobs are queued, one starting when the last ends,
+with all 16 pieces assigned: p15 p03 p07 p11 / p00 p04 p08 p12 / p01 p05 p09 p13 / p02 p06 p10 p14. Every job
+uploads its finished fits to the release `fits-pass2-2026-11-30` each hour (asset `fits_<piece>_<date_time>.tar`).
+At about 41 fits an hour a node the last piece ends around 8 December.
+
+## On the clusters, for whoever still has access
+
+Below, `<vera>` is the project's folder on the scratch file system of Vera and `<viper>` the one on Viper; the
+scripts in `pass2_run/` name both in full.
+
+* Vera: views of p15 in `<vera>/MBPROJ/prod_v1/pass2/vera/p15`, views of the Viper pieces in
+  `.../pass2/fits/inputs/<piece>` (`tree` and `fitimg`), fits in `.../pass2/fits/work/<piece>`, the job script
+  `.../pass2/fits/fits48.sh` with the job numbers in `jobids48`, the script that brings a Viper piece over in
+  `prepare_piece.sh`, pairing in `.../pass2/pairing3`, upload scripts and their state in `.../pass2/upload`.
+* Viper: views in `<viper>/tngxmm-indep/local/run/pass2/pNN`, code tree `trees/main_ae244ee`, upload
+  scripts and state in `<viper>/tngxmm-indep/upload` (workers on the login node; the compute nodes
+  have no internet). Jobs 13849550 to 13849564 are p00 to p14.
+* The folders `run/pass2_superseded_pairing1` and `_pairing2` on Viper hold views of two earlier pairings and are
+  not used.
+
+## Not done
+
+* Views of p12 to p14 beyond what the views release holds.
+* A check that the error of the quick chains is within the noise: quick against reference chains on a subsample of
+  mocks and of observations, with the rule fixed before the run.
+* A rule that flags a catastrophic fit, the same on both sides.
+* The two checks missing in `pair-projections` (above).

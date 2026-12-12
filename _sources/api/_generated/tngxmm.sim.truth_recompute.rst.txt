@@ -1,0 +1,13 @@
+tngxmm.sim.truth\_recompute
+===========================
+
+.. automodule:: tngxmm.sim.truth_recompute
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      recompute_halo
+      recompute_truth
+   

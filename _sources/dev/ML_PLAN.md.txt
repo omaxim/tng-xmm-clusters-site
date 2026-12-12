@@ -1,0 +1,466 @@
+# The estimator of the hydrostatic bias
+
+The stage `ml` of the package ({doc}`../pipelines/ml`): what it estimates, how, with which inputs, and what it
+gives on the mocks so far. It is trained and scored on mock views only; the last two sections say what stands
+between it and a statement about a real cluster.
+
+## What is estimated
+
+For a cluster with a hydrostatic fit, the posterior of y = ln(M_true / M_fit): `m500c_zobs_msun` of the truth over
+`m500_1e14` x 1e14 of the fit ({doc}`../definitions`). The error bar is the width of that posterior and has to be
+calibrated on mocks the model has not seen. The posterior of the true mass follows by adding the fitted mass.
+
+## Two stages
+
+The structure is that of the two-stage estimator of the fussade project (boosted-tree anchors, then a mixture
+density network on their residual), applied to this problem.
+
+1. Gradient-boosted trees (XGBoost) for y (`tngxmm.ml.anchors`, `tngxmm ml anchors`). The hyperparameters are
+   searched on the training views and scored on the validation views; a probe fitted on the training views alone
+   fixes the number of trees and predicts the validation views; the final model is refitted on both. Every
+   training view gets the prediction of a model that did not see its halo: five folds, each holding whole halo
+   tracks (`halo_group`: the six views of a halo and its other snapshots).
+2. Mixture density networks for what the trees leave (`tngxmm.ml.mdn`, `tngxmm ml posterior`): two hidden layers
+   of 128 units, five Gaussians, inputs the standardised features and the prediction of the trees, target the
+   residual in units of its out-of-fold spread, trained on the negative log likelihood and stopped on the
+   validation views. Three networks with different seeds form the posterior.
+3. The levels of the posterior are recalibrated (Kuleshov et al. 2018, `tngxmm.ml.calibration`) with training
+   views predicted by networks that did not see their halo (three folds).
+
+The split `train` / `val` / `test` of the view table is frozen by track (21,330, 3,864 and 4,296 views). The
+folds are drawn inside `train`. No command of the stage scores the `test` views: they are for one use, at the
+end.
+
+## Inputs
+
+The same on both sides, from the same code (`tngxmm.ml.features`, `tngxmm ml table`): the fit table of
+`tngxmm massfit fit-table` joined to the view table of the mocks or to the table of the observations.
+
+| Set | Features |
+|---|---|
+| `fit` | the redshift of the fit, ln of the fitted M500 and of c200, the widths of their chain intervals, the fitted metallicity and its width, the outer pressure, ln of the column density, the number of background fallbacks, the pixel size of the fit, three chain diagnostics, the number of masked sources, and six QC flags |
+| `observation` | ln of the exposure, the pn mode, and the levels of the image: ln of the sky and white level, their range, the number of sources and the masked fraction |
+| `seed` | ln of the luminosity of the seed photometry and of the mass a luminosity-mass relation gives for it; off by default |
+| images | three embedding sets (DINOv3 ViT-S/16 class and mean patch vectors of the masked frame, the unmasked frame and the residual of the fit), each reduced to 32 principal components learned on the training views, with a flag that the image exists |
+
+Never an input: anything of the simulation (the truth table, `m500c_*`, `r500c_*`, the intrinsic luminosity, the
+snapshot, the viewing geometry) and the fit of the paired real observation, whose mass was the pairing key.
+`tngxmm.ml.features.check_no_truth` refuses a feature that reads such a column. Three columns are left out on
+purpose (`NOT_FEATURES`): the covered fraction of the frame, which differs between every mock and its observation
+by a constant because the two coverage maps are made differently; the number of images of the fit, 12 for every
+mock; and the fitted radius, a function of mass and redshift. The older lint `tngxmm.bank.lint_ml_columns` also
+forbids the fitted mass, which is the main input here ({doc}`RULES`, "Open").
+
+The `seed` set is off because in the mocks the seed mass alone follows the true mass more closely (scatter 0.19
+in ln) than the fitted mass does (0.33): with it the estimator would measure the mass from the luminosity with
+the luminosity-mass relation of FLAMINGO, which is another measurement than the bias of a hydrostatic fit.
+
+Unusable fits take no part: 221 of the 29,490 mock fits and 4 of the 802 observation fits have no mass (status
+`unconstrained`). No QC flag filters the training: the flags are inputs, and every score is also given for the
+fits the flags keep and for those they exclude.
+
+## Where the inputs are
+
+| Input | Mocks | Real observations |
+|---|---|---|
+| Fit table with QC flags | `results_pass2.csv`, release `fits-pass2-2026-11-30` (all 29,490 fits; the last 3,029 fit folders in `fits-pass2-rest-2026-12-06`) | `results_obs.csv`, release `observations-pass2-2026-12-07`: the 802 fits, the same columns from the same command (`tngxmm massfit fit-table`); the fit folders in `results-pass1-2026-11-29` |
+| Images as arrays, masks, levels | release `images-pass2-2026-12-03` | `images_obs.npz` and `observations_pass2.csv` of `observations-pass2-2026-12-07` (801 frames; one mosaic is off the 4 arcsec grid) |
+| Rendered images (masked, unmasked, residual) | frames by `tngxmm bank render-masked`, residuals by `tngxmm massfit residual-images`; the PNG files are in no release, their embeddings are | the same commands; the PNG files are in `observations-pass2-2026-12-07` |
+| Model and residual of the fit | release `fitlayers-pass2-2026-12-06`, format 1 (`pass2_run/layers/README.md`); format 2 being made | `fit_layers_obs.tar` of `observations-pass2-2026-12-07`, format 2 |
+| Embeddings | release `embeddings-pass2-2026-12-06` (DINOv3 ViT-S/16; `pass2_run/embeddings/README.md`): the masked image, the unmasked image and the residual | the same release: the three images of 801 observations (`emb_obs_*.npz`, `obs_ids.csv`) |
+| Truth | release `truth-pass2-fixed-2026-12-03`; `m500c_zobs_msun` also in `views_pass2.csv` | none |
+| Track, split, paired observation | `views_pass2.csv` | |
+
+## First arms (2026-12-07)
+
+Five arms, commit 4eed3a0, seed 0, 40 search trials, on the login node (two to ten minutes an arm). Scores on the
+3,844 usable validation views; the scatter is half the distance between the 16th and 84th percentile of
+ln(M / M_true), 0.35 for the fitted mass itself.
+
+| Arm | Features | Scatter of the median of the posterior | Width of the 68 per cent interval | Coverage of the 68 / 95 per cent intervals, as trained | recalibrated |
+|---|---|---|---|---|---|
+| `fit` | 22 | 0.208 | 0.447 | 0.691 / 0.956 | 0.706 / 0.962 |
+| `scalars` (fit + observation) | 30 | 0.183 | 0.400 | 0.694 / 0.951 | 0.706 / 0.957 |
+| `images` (scalars + three image sets) | 129 | 0.138 | 0.311 | 0.697 / 0.951 | 0.717 / 0.965 |
+| `images_seed` (with the seed set) | 131 | 0.122 | 0.272 | 0.688 / 0.949 | 0.695 / 0.960 |
+| `fit_images` (fit + three image sets, no levels of the image) | 121 | 0.152 | 0.325 | 0.679 / 0.952 | 0.698 / 0.960 |
+
+- The images carry information the scalars do not: the scatter falls from 0.18 to 0.14. Among the features of the
+  trees the flag of a runaway outer pressure and the fitted mass come first, then the outer pressure and
+  components of the residual image.
+- For the fits the QC flags keep (1,687 validation views) the `images` arm leaves 0.13, for those they exclude
+  (2,157) 0.15, with the same coverage: the posterior is wider where the fit is worse, and no view has to be
+  thrown away for the estimator to be calibrated.
+- The posterior as trained is already calibrated on the validation views. The recalibration map comes from
+  networks trained on two thirds of the training views, which are a little too narrow (68 per cent intervals
+  cover 0.66 of the cross-fitted training views), so on the validation views it widens the intervals slightly
+  beyond what is needed.
+- The validation views stop the training of the networks and select the hyperparameters of the trees, so their
+  scores are slightly favourable. The test views are untouched.
+- Part of the gain is the population: the true masses of the mock sample span less than the fitted ones (a line
+  through ln M_true against ln M_fit has slope 0.29), so an estimate that only pulls a fitted mass towards the
+  bulk of the sample already removes scatter. The posterior is conditional on the mock sample, which was matched
+  to the observations in fitted mass and redshift.
+- The identity of the paired observation is a weak route to the truth: the true y of a validation view scatters
+  by 0.33 about the median y of the training views generated from the same observation, against 0.35 overall.
+  An observation lends its conditions to about 42 views of about 41 halos.
+
+`tngxmm ml summary` prints this table from the metrics the arms saved, and `tngxmm viz estimator` draws the figure
+of an arm (node `viz.plot_estimator`).
+
+## Mocks against their observations
+
+`tngxmm ml predict` applies an arm to the 798 usable observation fits and counts, per observation, the features
+outside the range of the training views (`n_outside_range`; 530 observations have none, 87 have three or more)
+and the categorical levels the training never had (43: the pn modes that lend no conditions to a mock).
+
+The numbers of a real observation are not to be quoted yet. For the 665 observations with paired views, the median
+of the views generated from an observation differs from the observation itself (median over the observations,
+measured once on the two tables):
+
+| Feature | Mock minus observation |
+|---|---|
+| ln of the white level of the image | -0.61 |
+| ln of the sky level | -0.23 |
+| range between the two [dex] | -0.16 |
+| ln of the fitted M500 | -0.22 |
+| ln of the exposure | -0.08 |
+
+The images themselves differ more than these scalars: the normalisation removes the brightness of an image, and
+the arm `fit_images`, which reads no level of the image, is nearly as good on the mocks as `images`, but a
+classifier tells the inputs of a real observation from those of its mocks almost always (next section). What
+differs in the images is not identified.
+
+The centre of a mock image is fainter than that of the observation it was generated from, its sky is lower, and
+its fitted mass is lower. The exposure differs because the two tables define it differently (`exposure_eff_s` of
+the view, `teff_s` of the seed photometry of the observation); the others are differences between the images.
+The estimator has never seen a cluster as bright for its conditions as the real ones, so its calibration on mocks
+does not carry over until these differences are understood. They are flagged, not corrected: no factor is applied.
+
+## What the estimator keeps of its inputs
+
+That the inputs differ does not say that the estimator reads the difference: an embedding of an image holds much
+that the estimator never uses. `tngxmm ml transfer` (node `ml.score_transfer`, `tngxmm.ml.transfer`) asks, at four
+stages of an arm, whether a classifier can tell a real observation from the mock views generated from it: the
+grouped two-sample test of `tngxmm.realism.c2st`, 627 observations against their 3,844 validation views, folds of
+whole groups, logistic regression, 100 permutations of the label inside a group for the null (whose 97.5th
+percentile lies between 0.52 and 0.61 here, not at 0.5). The number is the area under the curve.
+
+| Arm | Inputs of the network | What the head reads | Output of the trees | Posterior (mean and width) |
+|---|---|---|---|---|
+| `fit` | 0.77 | 0.80 (384 numbers) | 0.49 | 0.70 |
+| `fit_images` | 0.95 | 0.90 (384) | 0.49 | 0.58 |
+| `images` | 0.96 | 0.90 (384) | 0.49 | 0.63 |
+
+The second hidden layer of the network is wide enough to pass everything on, so it says little. With a narrow
+linear layer between the trunk and the head (`bottleneck`), the head reads d numbers per network, of which every
+parameter of the mixture is a linear function. The arm `images` with the same trees:
+
+| d | Numbers the three heads read | Scatter on the validation views | Coverage 68 / 95 per cent, as trained | Area under the curve of those numbers | of the posterior |
+|---|---|---|---|---|---|
+| none | 384 | 0.138 | 0.697 / 0.951 | 0.90 | 0.63 |
+| 16 | 48 | 0.138 | 0.678 / 0.944 | 0.80 | 0.58 |
+| 8 | 24 | 0.137 | 0.675 / 0.945 | 0.71 | 0.61 |
+| 4 | 12 | 0.137 | 0.686 / 0.950 | 0.67 | 0.55 |
+| 2 | 6 | 0.139 | 0.683 / 0.952 | 0.65 | 0.56 |
+| 1 | 3 | 0.145 | 0.695 / 0.960 | 0.60 | 0.62 |
+
+- The estimator needs two numbers per network: the scatter and the coverage on the mocks are those of the wide
+  network. Of the 130 inputs, which a classifier separates with 0.96, what is kept separates with 0.65.
+- The output of the trees is the same on both sides (0.49, inside the null).
+- The mean and width of the posterior of the arms with d = 2 and d = 4 are not told apart at the level of the null
+  (0.56 and 0.55 against a 97.5th percentile of 0.57; 10 and 12 of 100 permutations reach them). The latent itself
+  stays above its null (0.65 against 0.57).
+- With the scalars of the fit alone the posterior separates more (0.70) than with the images (0.58): the scalars
+  of the fit, the QC flags among them, differ between the two sides (0.77), and the images take weight from them.
+- The test says what the estimator reads, not that its calibration carries over. Outputs that look alike can still
+  relate differently to the truth, which is known for the mocks only; and if the real clusters differ from the
+  mocks in mass or in bias, a correct posterior of theirs differs too, so equal outputs are not even required.
+  The differences between the values of d are within what one seed and one linear classifier can resolve, and a
+  narrower latent lowers the area simply by keeping less: no value of d is chosen on this table.
+- Three reviews of 2026-12-07 (their scripts and logs are kept with the runs of the day) found more: a gradient-boosting classifier
+  separates more than the logistic one; the arms `fit` and `images` disagree on the real observations 2.6 times
+  more than their widths allow (1.04 on the mocks), also with d = 4; the normalisation removes the level of an
+  image and keeps its contrast and its noise; and the separation is in the cluster and in the field alike, not in
+  one nameable quantity. These numbers are the reviewers' own runs and are not reproduced by a command yet.
+
+## The mocks as the population of the observations
+
+The mocks and the observations are different samples: a classifier separates their images, the observations are
+more massive in fitted mass, and at the same fitted mass and redshift they are more luminous (core-excised
+luminosity, 0.15 to 1 fitted R500: +0.12 dex in the median, rising from 0.00 below 2e14 Msun to +0.23 above
+7e14). `tngxmm ml population` (node `ml.match_population`, `tngxmm.ml.population`) gives every mock view a weight
+under which the mocks have the distribution of the observations in four quantities: the image score (log odds of
+a classifier on the image components, out of fold), the fitted mass, the redshift and the offset of the
+core-excised luminosity from the mean relation of the mocks. The rule: every observation shares a weight of 1
+equally among its k nearest mocks, inside each split, so no halo track changes split. Only fitted masses enter;
+no catalogue mass is read. A weight by rank inside the neighbour list was tried and gives the same effective
+number at the same balance.
+
+| k | Training views with weight | Effective number (train / val) | Largest standardised mean difference | Area under the curve, images |
+|---|---|---|---|---|
+| none | 21,161 | 21,161 / 3,844 | image score -2.1 | 0.94 |
+| 10 | 2,569 | 459 / 173 | image score -0.32, others below 0.1 | 0.59 |
+| 30 | 5,039 | 777 / 303 | image score -0.43, others below 0.1 | 0.63 |
+| 100 | 8,983 | 1,335 / 562 | image score -0.56, others up to 0.11 | 0.70 |
+
+Few mocks look like a typical observation, so they are used many times and the effective number is small.
+
+Both stages can be fitted with these weights (`tngxmm ml anchors --population`). Scored on the same validation
+views, weighted with k = 30 (`tngxmm ml summary --population`; the fitted mass itself scatters by 0.34 there):
+
+| Arm | Trained on | Scatter of the median | Coverage 68 / 95 per cent, as trained |
+|---|---|---|---|
+| `images` | all mocks, weight 1 | 0.133 | 0.727 / 0.961 |
+| `matched_k100` | mocks weighted with k = 100 | 0.167 | 0.698 / 0.967 |
+| `matched_k30` | k = 30 | 0.188 | 0.670 / 0.954 |
+| `matched_k10` | k = 10 | 0.205 | 0.693 / 0.951 |
+
+- The estimator trained on all mocks is the best one on the mocks that look like observations, and it is
+  calibrated and unbiased there (median error +0.01). Training on the matched sample loses accuracy with the
+  effective number and gains nothing in calibration. The weights are therefore used to score an arm on the
+  population of the observations, not to train it.
+- On the 798 observations every arm gives a median M_fit / M_true of 0.89 to 0.91. For the 109 observations with
+  a fitted mass above 7e14 Msun every arm says the fit is too high (M_fit / M_true 1.2 to 1.3): among the mocks a
+  fitted mass that high is mostly a less massive halo scattered up. The luminosity of those observations says
+  otherwise, and the estimator does not read the luminosity; whether it should is the open question below.
+
+## Arms on the fits the QC flags keep (2026-12-07)
+
+The long tail of M_HSE_mock is made of fits the QC flags exclude. An arm can take only the fits the flags keep
+(`--rows qc_clean`: 13,187 of 29,269 usable mock fits, 9,589 of them training views, 1,687 validation views; 302 of
+798 usable observations), read a named subset of the scalars or images only, and predict ln M_Total_mock itself
+instead of its ratio to M_HSE_mock (`--target total`), which an arm that does not read the fit needs. The choices
+are saved with the arm, so the observations go through the same rows, inputs and target. Five arms, frozen tree
+8fffd88, the same fixed shallow trees for all (depth 4, learning rate 0.05, no search), networks as before;
+`pass2/ml/clean_arms.sh`.
+
+| Arm | Reads | Target | Inputs | Trees | Scatter of the median | Coverage 68 / 95 per cent, recalibrated |
+|---|---|---|---|---|---|---|
+| `clean_fit_images` | six scalars of the fit, six of the observation, the pn mode, three image sets (8 components each) | ratio | 41 | 1124 | 0.142 | 0.702 / 0.962 |
+| `clean_hse_z` | M_HSE and redshift | ratio | 2 | 164 | 0.223 | 0.699 / 0.965 |
+| `clean_images_only` | two image sets (masked, unmasked), nothing else | total | 66 | 276 | 0.319 | 0.695 / 0.959 |
+| `clean_images_z` | two image sets and redshift | total | 67 | 1143 | 0.182 | 0.699 / 0.959 |
+| `clean_images3_z` | three image sets (with the fit residual) and redshift | total | 100 | 1441 | 0.165 | 0.702 / 0.966 |
+
+- The scatter is that of ln(median of the posterior / M_Total_mock) on the validation views; for M_HSE_mock itself
+  it is 0.263 on these views.
+- The trees are as good on training views they did not see as on the validation views (root mean square error out
+  of fold against validation: 0.167 and 0.158 for `clean_fit_images`, 0.200 and 0.197 for `clean_images_z`), and so
+  is the posterior (0.153 cross-fitted against 0.142). The estimator only ever uses predictions for rows a model did
+  not see.
+- An arm that never reads M_HSE reaches 0.18 with two image sets and the redshift, better than the relation in
+  M_HSE and redshift (0.22). The residual image of the fit improves it to 0.165; that arm is not independent of the
+  fit, because the residual is a product of it.
+- The fixed tree settings come from an exploration that looked at validation scores, the number of trees and the
+  stopping of the networks use the validation views too, so the validation numbers are slightly favourable; the
+  test views are untouched.
+
+## The two biases
+
+An estimate of M_Total can be off in two ways (`tngxmm.ml.bias`, node `ml.score_bias`). At a given M_Total_mock:
+the median of estimate / M_Total_mock among the clusters of that true total, which is what the simulation
+literature calls the hydrostatic bias. At a given estimate: the median of M_Total_mock / estimate among the
+clusters that were given that value, which is what a user of the number faces. The rows are the cross-fitted
+training views and the validation views of the fits the QC flags keep together (11,276 views of 1,639 halos; every
+prediction is for a view its models did not see); bins in units of 1e14 Msun (1,526, 7,071, 2,270 and 409 views of
+662, 1,133, 264 and 44 halos in the bins of M_Total_mock); errors from a bootstrap of whole halos are in the tables
+of the arms (`bias_curves.csv`).
+
+| Estimate | Scatter | Slope of the estimate on M_Total_mock | Estimate / M_Total_mock at M_Total_mock < 2 | 2-4 | 4-7 | > 7 | Slope of M_Total_mock on the estimate | M_Total_mock / estimate at an estimate < 2 | 2-4 | 4-7 | > 7 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hydrostatic fit, M_HSE_mock | 0.262 | 0.88 | 1.04 | 0.98 | 0.92 | 0.85 | 0.67 | 1.27 | 1.02 | 0.93 | 0.85 |
+| `clean_fit_images` | 0.152 | 0.86 | 1.10 | 1.01 | 0.95 | 0.89 | 0.98 | 1.02 | 1.00 | 0.99 | 1.00 |
+| `clean_hse_z` | 0.229 | 0.67 | 1.22 | 1.01 | 0.86 | 0.74 | 0.95 | 1.00 | 1.00 | 0.99 | 1.00 |
+| `clean_images_only` | 0.320 | 0.35 | 1.42 | 1.04 | 0.73 | 0.48 | 0.98 | 1.05 | 0.99 | 0.99 | - |
+| `clean_images_z` | 0.190 | 0.76 | 1.16 | 1.01 | 0.90 | 0.78 | 1.00 | 1.01 | 0.99 | 1.00 | 1.02 |
+| `clean_images3_z` | 0.168 | 0.81 | 1.13 | 1.01 | 0.93 | 0.84 | 1.01 | 1.01 | 1.00 | 1.00 | 1.05 |
+
+```{image} ../figures/estimator_two_biases.png
+:width: 100%
+```
+
+- The hydrostatic fit is low at a high M_Total_mock (0.85 above 7e14 Msun, slope 0.88), as the simulated gas itself
+  is (next section), and far off at a given value of itself: M_Total_mock is 27 per cent above a low M_HSE_mock and
+  15 per cent below a high one.
+- Every trained arm is within 5 per cent of M_Total_mock at a given estimate. That is what a regression gives on
+  the population it was trained on, and it holds for that population only (see the review below).
+- No arm removes the trend at a given M_Total_mock; the best one equals the fit there (1.10 to 0.89, slope 0.86),
+  the others are steeper. An estimate that is right at a given estimate and has scatter is pulled towards the
+  middle of the sample, the more the noisier it is.
+- Images alone do not remove the bias; they make it worse (0.48 above 7e14 Msun). Without the redshift an image has
+  no physical scale. "Images" here means the frames of fixed angular size with their noise, not a scale-free
+  description of the shape.
+- The inputs beyond M_HSE and the redshift bring the scatter from 0.23 to 0.15. Most of that is the other scalars
+  of the fit and of the observation, not the images: in the arms of the first run, scored on the validation views
+  the QC flags keep, the scatter is 0.186 with the scalars of the fit, 0.169 with those of the observation added
+  and 0.125 with the three image sets added. No arm of scalars alone was trained on the kept fits.
+- On the validation views alone (1,687 views of 256 halos; tables `bias_*_val.csv`) the bin above 7e14 Msun holds
+  6 halos and gave 0.94 for the fit and 0.96 for the best arm; with 44 halos these are 0.85 and 0.89.
+
+## The bias the mocks carry before they are observed
+
+The simulation stage also makes hydrostatic estimates from the gas of each halo itself, with no telescope and no
+fit, at the redshift of the snapshot. Node `ml.mock_intrinsic_bias`, views of the training and validation halos
+(25,188 views of 1,818 halo tracks), ratio to the true M500c at the snapshot redshift, at a given value of it:
+
+| Estimate from the simulated gas | Bin of the true M500c at the snapshot redshift [1e14 Msun] | Median ratio | 16th to 84th percentile | Views | Halos |
+|---|---|---|---|---|---|
+| headline, at its own radius (`m500c_hse_msun`) | all | 0.908 ± 0.002 | 0.78 to 1.09 | 25188 | 1818 |
+| headline, at its own radius (`m500c_hse_msun`) | 0-2 | 0.919 ± 0.004 | 0.81 to 1.08 | 3618 | 586 |
+| headline, at its own radius (`m500c_hse_msun`) | 2-4 | 0.910 ± 0.003 | 0.79 to 1.09 | 16122 | 1316 |
+| headline, at its own radius (`m500c_hse_msun`) | 4-7 | 0.895 ± 0.007 | 0.76 to 1.09 | 4548 | 311 |
+| headline, at its own radius (`m500c_hse_msun`) | >7 | 0.874 ± 0.019 | 0.76 to 1.10 | 900 | 65 |
+| spectroscopic-like temperature, inside the true R500c (`mhse_barnes21_tsl_r500c_over_m500c`) | all | 0.874 ± 0.003 | 0.69 to 1.12 | 25194 | 1818 |
+| spectroscopic-like temperature, inside the true R500c (`mhse_barnes21_tsl_r500c_over_m500c`) | 0-2 | 0.890 ± 0.006 | 0.73 to 1.11 | 3618 | 586 |
+| spectroscopic-like temperature, inside the true R500c (`mhse_barnes21_tsl_r500c_over_m500c`) | 2-4 | 0.875 ± 0.004 | 0.69 to 1.13 | 16122 | 1316 |
+| spectroscopic-like temperature, inside the true R500c (`mhse_barnes21_tsl_r500c_over_m500c`) | 4-7 | 0.855 ± 0.011 | 0.66 to 1.12 | 4548 | 311 |
+| spectroscopic-like temperature, inside the true R500c (`mhse_barnes21_tsl_r500c_over_m500c`) | >7 | 0.816 ± 0.030 | 0.65 to 1.13 | 906 | 65 |
+
+The two rows are not the same estimand: the headline is the hydrostatic M500 at the radius where its own profile
+crosses 500 times the critical density, the other the hydrostatic mass inside the true R500c with the
+spectroscopic-like temperature. They agree with what the FLAMINGO papers give for the simulated gas (about 0.9 to
+0.8 at a given true M500c, 0.78 above 7.5e14 Msun with X-ray-like temperatures; ledger `ml.flamingo_hydrostatic_bias`).
+Neither is divided by M_Total_mock: that is taken at the redshift a view is observed at, which differs from the
+snapshot redshift by 0.115 in the median, and a ratio across the two follows the redshift offset.
+
+## What a total of a real cluster can be compared with
+
+Four quantities are kept apart. M_HSE_mock and M_HSE_obs are the M500 of the same hydrostatic fit of a mock view and
+of a real observation. M_Total_mock is the total mass of all particles of the simulated halo inside the sphere of 500
+times the critical density at the redshift the view is observed at (`m500c_zobs_msun`); it is not a hydrostatic
+quantity. M_Total_obs is what the estimator returns for a real cluster; its truth is unknown.
+
+The literature offers no measured total to hold M_Total_obs against, only three kinds of quantity, each with its own
+ledger entry and page proofs:
+
+- hydrostatic-calibrated estimates (M_SZ_Planck of PSZ2, the hydrostatic estimates of Lovisari et al. 2020) and
+  lensing estimates, and the published ratios between them, 0.67 to 0.95 depending on sample and method
+  (`ml.literature_mass_scales`; {doc}`REFERENCE_LEDGER` rows 52 to 54). M_SZ_Planck / 0.8 is an assumption of 2013,
+  not a measurement;
+- the hydrostatic bias of FLAMINGO itself, about 0.9 for groups to 0.8 for clusters at fixed true M500c and about 0.9
+  at fixed hydrostatic estimate (`ml.flamingo_hydrostatic_bias`; row 51). An estimator trained on these mocks cannot
+  return a total far above the hydrostatic estimate;
+- the counts of clusters against the primary CMB, which need M_SZ_Planck / M_Total = 0.58 +- 0.04, and the recent
+  lensing-calibrated counts, which are within 1 to 1.6 sigma of the CMB but do not all agree with each other
+  (`ml.cluster_count_tension`; row 55).
+
+The papers were read in their LaTeX sources; rows 51 to 57 of the reference ledger give file and line.
+
+### The totals of the real clusters against the literature
+
+Node `ml.compare_literature` (`tngxmm.ml.literature`): the 302 observations the QC flags keep are 293 clusters, 239
+of them with at least one literature quantity; a cluster with several observations counts once, with the mean in
+ln. Every literature value is re-expressed in the cosmology of the fits. Ratios are the exponential of the median
+of the logarithm over clusters, errors from a bootstrap of clusters.
+
+| Literature quantity | Clusters | M_HSE_obs / it | M_Total_obs / it, `clean_fit_images` | M_Total_obs / it, `clean_hse_z` | M_Total_obs / it, `clean_images_only` | M_Total_obs / it, `clean_images_z` | M_Total_obs / it, `clean_images3_z` |
+|---|---|---|---|---|---|---|---|
+| M_SZ_Planck | 165 | 0.95 ± 0.03 | 0.94 ± 0.02 | 0.81 ± 0.03 | 0.75 ± 0.02 | 0.94 ± 0.02 | 0.90 ± 0.02 |
+| M_ACT_DR6_A10 | 120 | 0.97 ± 0.03 | 1.03 ± 0.02 | 0.90 ± 0.03 | 0.86 ± 0.02 | 1.01 ± 0.03 | 0.94 ± 0.02 |
+| M_HSE_lit | 43 | 1.03 ± 0.05 | 1.04 ± 0.04 | 0.85 ± 0.04 | 0.72 ± 0.07 | 1.03 ± 0.07 | 0.99 ± 0.04 |
+| M_SZ_Planck/0.8 | 165 | 0.76 ± 0.03 | 0.75 ± 0.02 | 0.65 ± 0.02 | 0.60 ± 0.02 | 0.75 ± 0.02 | 0.72 ± 0.02 |
+| M_ACT_DR6 | 120 | 0.65 ± 0.03 | 0.70 ± 0.01 | 0.61 ± 0.02 | 0.59 ± 0.02 | 0.70 ± 0.01 | 0.64 ± 0.01 |
+| M_WL_lit | 37 | 0.78 ± 0.08 | 0.68 ± 0.07 | 0.64 ± 0.06 | 0.59 ± 0.06 | 0.75 ± 0.08 | 0.68 ± 0.06 |
+| M_WL_lit:cccp | 20 | 0.89 ± 0.14 | 0.88 ± 0.13 | 0.74 ± 0.10 | 0.75 ± 0.15 | 0.82 ± 0.11 | 0.74 ± 0.07 |
+| M_WL_lit:cccp_aperture | 20 | 0.74 ± 0.08 | 0.77 ± 0.09 | 0.68 ± 0.06 | 0.63 ± 0.08 | 0.70 ± 0.12 | 0.69 ± 0.09 |
+| M_WL_lit:cccp_meneacs | 21 | 1.01 ± 0.19 | 0.98 ± 0.17 | 0.83 ± 0.16 | 0.73 ± 0.14 | 0.92 ± 0.17 | 0.79 ± 0.11 |
+| M_WL_lit:cccp_meneacs_aperture | 21 | 0.81 ± 0.06 | 0.77 ± 0.10 | 0.68 ± 0.05 | 0.65 ± 0.08 | 0.72 ± 0.14 | 0.72 ± 0.10 |
+| M_WL_lit:locuss | 15 | 0.82 ± 0.18 | 0.75 ± 0.17 | 0.74 ± 0.13 | 0.77 ± 0.09 | 0.80 ± 0.15 | 0.70 ± 0.15 |
+| M_WL_lit:wtg | 24 | 0.70 ± 0.07 | 0.67 ± 0.07 | 0.57 ± 0.05 | 0.38 ± 0.05 | 0.69 ± 0.07 | 0.62 ± 0.06 |
+
+```{image} ../figures/estimator_total_at_fixed_hse.png
+:width: 60%
+```
+
+```{image} ../figures/estimator_hydrostatic_scale.png
+:width: 75%
+```
+
+What the table shows:
+
+- For the fits the QC flags keep, M_HSE_obs lies on the hydrostatic scale of the literature: 0.95 of M_SZ_Planck,
+  0.97 of the ACT DR6 value on the Arnaud et al. calibration, 1.03 of the hydrostatic values of Lovisari et al.
+  (2020).
+- M_Total_obs of the arms that read the fit and the images, or the images and the redshift, is 0.90 to 0.94 of
+  M_SZ_Planck and 0.99 to 1.04 of M_HSE_lit, and 0.72 to 0.75 of M_SZ_Planck / 0.8, 0.64 to 0.70 of the ACT DR6
+  value and 0.68 to 0.75 of the pooled lensing values.
+- The two weakest arms give lower totals, not higher ones: the relation in M_HSE and redshift (0.81 of
+  M_SZ_Planck) and the images alone (0.75).
+- The lensing rows depend on which published value is taken. The pooled value uses the NFW fits, with a CCCP
+  cluster counted once. Hoekstra et al. (2015) and Herbonnet et al. (2020) prefer their deprojected aperture masses
+  and use them for their own comparison with Planck; against those M_Total_obs is 0.77 where it is 0.88 and 0.98
+  against the NFW fits.
+
+What it does not show (review of 2026-12-07, below):
+
+- These totals are conditional on the mock population, which is not that of the real clusters. The kept mock
+  training views have a median M_Total_mock of 3.0e14 Msun (90th percentile 5.5e14, 38 training halos above 7e14);
+  the kept observations a median M_HSE_obs of 4.5e14 (90th percentile 9.0e14). An estimate that is right at a given
+  estimate on the mocks pulls the massive real clusters down. The reviewer's test, weighting the mocks by a power
+  of M_Total_mock until their M_HSE matches the Planck clusters, moves M_Total_obs up by 8 to 20 per cent depending
+  on the arm (M_SZ_Planck / M_Total_obs from 1.07 to about 0.98 for `clean_fit_images`, M_HSE_obs / M_Total_obs
+  from 0.94 to about 0.87), and the arm without M_HSE then differs from the one with it by about 8 per cent. The
+  weights of `ml.match_population` were not used in these arms.
+- The gap of the first figure is partly the samples. Under the same weighting the mocks at M_HSE = 5e14 Msun rise
+  from 0.91 to about 1.2, against 1.17 for M_SZ_Planck / M_HSE_obs there, itself a hydrostatic-scale quantity, and
+  1.30 for the lensing values; the hydrostatic control M_HSE_lit / M_HSE_obs runs from 1.15 to 0.78 across its
+  bins. Over all clusters the literature totals over M_HSE_obs are 1.28 (lensing), 1.31 (M_SZ_Planck / 0.8) and
+  1.55 (ACT DR6), against 1.03 for the mocks and about 1.13 with the weighting.
+- The QC flags keep more of the massive clusters on both sides (mocks 0.36 to 0.58 of the fits from the lowest to
+  the highest bin of M_Total_mock; observations 0.07 to 0.59 across the quartiles of M_SZ_Planck) and the fits they
+  keep have a higher hydrostatic ratio: M_HSE_mock / M_Total_mock 0.97 kept against 0.85 excluded and 0.91 for all;
+  M_HSE_obs / M_SZ_Planck 0.95 against 0.81 and 0.87. The cut acts alike on both sides, so an arm is consistent,
+  but every number here is for the kept fits, and the arms that do not read M_HSE are still trained and applied
+  on rows chosen by the flags of the fit.
+- So the statement that survives is the weak one: an estimator trained on these mocks returns totals for the real
+  clusters between 0.87 and 1.07 of the hydrostatic-scale values, far from the 0.58 the CMB needs, and below the
+  lensing values by an amount that depends on the population weighting and on which lensing value is taken. That
+  M_Total_obs "lies on the hydrostatic scale" is true only for the unweighted mock population.
+- 23 of the 302 observations have three or more inputs outside the range of the training views; the lensing
+  clusters are few (37) and selected; the pulls leave out the intrinsic scatter of a lensing value (20 to 28 per
+  cent), so their half widths above one are expected. The comparison is a check of scale, not a calibration.
+
+## Review of 2026-12-07
+
+An independent review of the nodes and of this page (brief and scripts: `tngxmm_dev/review_2026-12-07c/`) found nine
+problems; the numbers it measured were checked for the first, third, fifth and sixth before anything was changed.
+
+| Finding | What was done |
+|---|---|
+| The calibration at a given estimate holds for the unweighted mock population only; the real clusters compared are more massive, and their M_Total_obs is low by 8 to 20 per cent from that alone | stated above; not resolved: an arm with population weights on the kept fits has not been trained |
+| The gap of the figure of the total at a given M_HSE is about half the samples | stated above and in the caption; the figure is unchanged |
+| The headline hydrostatic estimate of the simulated gas (snapshot redshift) was divided by the total at the observed redshift | fixed: the node divides by the true M500c at the snapshot redshift; 0.94 became 0.91 |
+| CCCP and CCCP + MENeaCS: the NFW fits were taken, the papers prefer the aperture masses; a CCCP cluster in both counted twice in the pool | the pool counts it once; the aperture masses are quantities of their own; which one to compare with is open |
+| PSZ2LenS: the paper's bias is logarithmic | fixed: 0.763 (+0.111, -0.097) instead of 0.73 +- 0.136 |
+| The bin above 7e14 Msun had 6 validation halos, and the cross-fitted training rows disagreed with it | fixed: the default rows are the cross-fitted training and the validation views together (44 halos); the statement that the fit has little bias at a given M_Total_mock is withdrawn |
+| The QC cut selects on M_Total and on the outcome of the fit, on both sides | stated above; every number is for the kept fits |
+| "The images bring 0.22 to 0.14" credited the images with what the scalars bring | wording corrected above; an arm of scalars alone on the kept fits is not trained |
+| The published ratios are not one estimand (means, means in ln, stacks, regressions; two rows are fits against the true total) | stated in the caption; the table names numerator and denominator of every row |
+
+Found sound: the two-bias tables and the summary against the literature were reproduced independently; no halo is
+in two splits; the image inputs hold no fitted radius; the two targets are handled alike on mocks and observations;
+thirteen of the fourteen published ratios match the papers' LaTeX. Not checked: the cosmology conversions beyond a
+plain 1/h, the Eddington correction of ACT DR6, the figures themselves.
+
+## Not settled
+
+- The differences between a mock and its observation above, and which checks on real data that need no truth an
+  arm has to pass before a posterior of a real cluster is quoted.
+- Whether a luminosity may be an input: the core-excised luminosity offset of the population weights, or the
+  `seed` set. It decides what the estimator says about the most massive observed clusters.
+- The chain widths and diagnostics are inputs, and the short chains are known to be too narrow; the test that
+  their error lies within the noise is not made ({doc}`RULES`, "Open"). An arm without them would show what they
+  carry.
+- One seed and one search so far: the spread between seeds is not measured.
+- The evidence ledger has entries for the structure of the estimator and for the population weights
+  (`ml.estimator_structure`, `ml.population_weights`), with page proofs. The feature sets and the image inputs have
+  none yet.
+- The arms on the fits the QC flags keep are not weighted to the population of the observations, which the review
+  found to matter at the 8 to 20 per cent level for the massive real clusters; no arm has been chosen as the
+  default. Which lensing value to compare with (NFW fit or aperture mass) is open too.
+- The posterior tables hold the test views with their truth (they are predicted by the final trees and scored
+  nowhere); every table and figure of the bias and of the scale reads the training and validation views only.
+- Still outside the package: the core-excised luminosities in the fitted R500 that the population weights read
+  (tables of the luminosity study of 2026-12-01), and the explorations of 2026-12-07 that led to no result kept
+  here (weight rules, the luminosity relation of matched mocks, a correction for a shift of the prior).

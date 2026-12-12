@@ -1,0 +1,29 @@
+tngxmm.bank.view\_table
+=======================
+
+.. automodule:: tngxmm.bank.view_table
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      META_KEYS
+      ORDER
+      CORE_POINT_ARCSEC
+      PROTECT_ARCSEC
+      PIX_ARCSEC
+      BASE_DTYPES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      catalogue_base
+      core_flags
+      read_base
+      read_inputs
+      read_targets
+      view_dir
+      view_table
+   

@@ -1,0 +1,43 @@
+tngxmm.ml.mappairs
+==================
+
+.. automodule:: tngxmm.ml.mappairs
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      PAIR_FORMAT
+      NPIX
+      INPUT_LAYERS
+      COUNT_LAYERS
+      TARGET_MAPS
+      BAND_KEYS
+      BASELINES
+      LOS_HALF_R500
+      SCALARS
+      TARGETS_FORMAT
+      PART_VIEWS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      add_targets
+      band_frames
+      baseline_maps
+      block_mean
+      build_pairs
+      check_registration
+      frame_mean
+      grid_mismatch
+      image_shape
+      locate_fit_grid
+      nfw_scale
+      nfw_sigma
+      pack_part
+      split_parts
+      view_inputs
+      xray_shape
+   

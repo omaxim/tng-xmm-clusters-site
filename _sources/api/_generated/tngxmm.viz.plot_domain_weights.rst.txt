@@ -1,0 +1,21 @@
+tngxmm.viz.plot\_domain\_weights
+================================
+
+.. automodule:: tngxmm.viz.plot_domain_weights
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SHOWN
+      K_REFERENCE
+      DRAW
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      draw_weights
+      weights_data
+   

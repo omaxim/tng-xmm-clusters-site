@@ -1,0 +1,13 @@
+tngxmm.viz.plot\_flowcharts
+===========================
+
+.. automodule:: tngxmm.viz.plot_flowcharts
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      flowchart_map_flow
+      flowchart_mocks
+   

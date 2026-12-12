@@ -1,0 +1,15 @@
+tngxmm.embed.pipeline
+=====================
+
+.. automodule:: tngxmm.embed.pipeline
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      create_pipeline
+      embed_frames_node
+      embed_views_node
+      extract_embeddings_node
+   

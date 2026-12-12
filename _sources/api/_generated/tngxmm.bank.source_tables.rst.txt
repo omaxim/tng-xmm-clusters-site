@@ -1,0 +1,19 @@
+tngxmm.bank.source\_tables
+==========================
+
+.. automodule:: tngxmm.bank.source_tables
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      INJECTED_COLUMNS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      source_tables
+      write_source_tables
+   

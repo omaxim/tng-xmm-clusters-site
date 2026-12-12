@@ -1,0 +1,26 @@
+tngxmm.ml.mdn
+=============
+
+.. automodule:: tngxmm.ml.mdn
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DEFAULTS
+      TABLE_LEVELS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      ensemble_mixture
+      fit_posterior
+      latent
+      network_inputs
+      posterior_table
+      predict_posterior
+      save_posterior
+      train_member
+   

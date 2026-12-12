@@ -1,0 +1,27 @@
+# obs
+
+```{eval-rst}
+.. automodule:: tngxmm.obs.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline obs`; catalog `conf/base/catalog/obs.yml`.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} obs
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} obs
+```
+
+## Nodes
+
+```{kedro-pipeline} obs
+```

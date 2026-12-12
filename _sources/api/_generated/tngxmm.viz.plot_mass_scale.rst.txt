@@ -1,0 +1,22 @@
+tngxmm.viz.plot\_mass\_scale
+============================
+
+.. automodule:: tngxmm.viz.plot_mass_scale
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SHOWN
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      binned_ratio
+      plot_hydrostatic_scale
+      plot_literature_residual
+      plot_total_at_fixed_hse
+      plot_two_biases
+   

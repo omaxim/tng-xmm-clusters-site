@@ -1,0 +1,24 @@
+tngxmm.ml.lensing
+=================
+
+.. automodule:: tngxmm.ml.lensing
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      RADII_R500
+      G_KPC_KMS2_MSUN
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      compare_amplitudes
+      enclosed_mass
+      fit_sky_centre
+      kappa_on_frame
+      lensing_sigma
+      sigma_crit
+   
