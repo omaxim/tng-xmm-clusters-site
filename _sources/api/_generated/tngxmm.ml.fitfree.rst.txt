@@ -1,0 +1,24 @@
+tngxmm.ml.fitfree
+=================
+
+.. automodule:: tngxmm.ml.fitfree
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      ALL_MAPS
+      CHUNK
+      FITFREE_FEATURES
+      FIT_TARGETS
+      SIGMA_UNIT
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      build_fitfree_pairs
+      fitfree_features
+      load_fitfree
+   

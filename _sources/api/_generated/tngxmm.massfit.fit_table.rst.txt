@@ -1,0 +1,21 @@
+tngxmm.massfit.fit\_table
+=========================
+
+.. automodule:: tngxmm.massfit.fit_table
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      RESULT_DROP
+      PROVENANCE_COLUMNS
+      LIST_ONLY
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      fit_row
+      fit_table
+   

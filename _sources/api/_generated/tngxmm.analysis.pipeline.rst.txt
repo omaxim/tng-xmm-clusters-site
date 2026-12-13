@@ -1,0 +1,24 @@
+tngxmm.analysis.pipeline
+========================
+
+.. automodule:: tngxmm.analysis.pipeline
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      closure_fit_table
+      create_pipeline
+      fit_layers_node
+      fit_table_node
+      mock_fit_table
+      pack_fit_layers_node
+      plot_halo_maps_node
+      project_halo_maps_node
+      real_fit_table
+      recompute_truth_node
+      residual_images_node
+      store_halo_maps_node
+      view_geometry_node
+   

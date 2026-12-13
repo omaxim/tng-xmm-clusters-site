@@ -1,0 +1,24 @@
+tngxmm.ml.domain\_weights
+=========================
+
+.. automodule:: tngxmm.ml.domain_weights
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      APERTURES_KPC
+      SOFT_BANDS
+      HARD_BANDS
+      FEATURES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      aperture_features
+      domain_weights
+      run_domain_weights
+      view_features
+   

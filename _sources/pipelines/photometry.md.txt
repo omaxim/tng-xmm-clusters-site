@@ -1,0 +1,27 @@
+# photometry
+
+```{eval-rst}
+.. automodule:: tngxmm.photometry.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline photometry`; catalog `conf/base/catalog/photometry.yml`.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} photometry
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} photometry
+```
+
+## Nodes
+
+```{kedro-pipeline} photometry
+```

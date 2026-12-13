@@ -1,0 +1,490 @@
+# Figures
+
+The figures of this site, made from results that exist on disk by `python -m tngxmm.viz.doc_figures` (module
+{py:mod}`tngxmm.viz.doc_figures`). No figure runs a simulation or a fit. Each input file is recorded in
+`docs/figures/manifest.json` with its root variable, relative path, size and sha256 (the tables under each figure),
+and `python -m tngxmm.viz.doc_figures --check` tells whether an input has changed since. Files under `$TNGXMM_DEV`
+are in the development area, not in the data package; they have to move into the data package before a reader can
+remake those figures.
+
+Paper candidates are written as PDF as well. "Paper candidate" means the figure type is proposed for the paper; most
+of them need to be remade on the final configuration first (the caveat of each says so).
+
+| figure | purpose | source data | configuration | paper candidate |
+|---|---|---|---|---|
+| pipeline_overview | data flow, where mocks and real data share code | none (diagram) | current | yes |
+| mock_vs_real | a mock beside the observation it replicates | golden fixture view, PPS mosaic | release 1.1.1 (current) | yes |
+| samples | mass-redshift plane of both samples; z_snap against z_obs | target lists, observation table, v1.0.1 results | target lists of 2026-10-12; v1.0.1 trees | yes |
+| closure | M_fit / M_true of idealised clusters by cell and data mode | closure-grid fit table | V4 (2026-10-17) | yes, after a rerun |
+| hse_bias_fits | M_X, M_HSE, M_true ratios of 43 mock fits | certification fit table | V4 (2026-10-17) | no (43 views) |
+| hse_bias_truth | intrinsic hydrostatic bias of the whole population | v1.0.1 results | v1.0.1 (truth unchanged since) | yes |
+| realism | C2ST AUC by feature group and per statistic | realism reports | development rounds of 2026-10-21 and 2026-10-25 | no (frozen evaluation pending) |
+| convergence | emission from beyond the gas cube | convergence test tables | release 1.1 geometry (current) | yes |
+| fit3d_mock | the fitted cluster model above the image it was fitted to, one pass-2 view | one layer file (format 2) | pass 2 | no |
+| fit3d_obs | the same for a real observation | one layer file (format 2) | pass 2 fitter on the real side | no |
+| network_images | the three images of a view the network sees | two renders and one layer file | pass 2 | no |
+
+## pipeline_overview
+
+```{image} figures/pipeline_overview.png
+:width: 100%
+```
+
+The stages of the pipeline and the products between them. The mock branch (simulation, instrument) and the real
+branch (PPS products of the reference observations) meet in the same photometry, the same source detection rules
+and the same hydrostatic fit; the comparison uses three masses per mock (M_X, M_HSE, M_true; {doc}`definitions`).
+The node-level graph is on {doc}`pipelines/graph`, and the graph of each pipeline on its page
+({doc}`pipelines/index`).
+
+```{figure-inputs} pipeline_overview
+```
+
+## mock_vs_real
+
+```{image} figures/mock_vs_real.png
+:width: 100%
+```
+
+Left: the 0.5-2 keV mock of TNG-Cluster halo 19542651 at snapshot 67 (z = 0.503, M500c = 1.5e14 Msun from the group
+catalogue), view 0, observed at z_obs = 0.496 as XMM observation 0656201501 (the golden fixture products of release
+1.1.1, the current configuration). Right: the PPS mosaic of that observation (PSZ2 G308.33-20.21, z = 0.48, catalogue
+M500 = 1.06e15 Msun). Same 4 arcsec pixels, Gaussian smoothing of 2 pixels and the stretch rule of the image bank on
+each panel. Caveats: the halo is the fixture halo, chosen to be small enough to ship, not a mass match to this
+cluster (the catalogue M500 of the cluster is seven times the halo's); the detector orientation differs because the mock is observed with a
+jittered roll angle; the mock field is the donor's exposure-map footprint. A pair from the production replica list
+needs production trees of the current configuration, which do not exist yet.
+
+```{figure-inputs} mock_vs_real
+```
+
+## samples
+
+```{image} figures/samples.png
+:width: 100%
+```
+
+Left: the 2,463 TNG-Cluster halo-snapshots with M500c >= 1e14 Msun at the nine full snapshots (grey; jittered in z for
+visibility), the 2,840 views of the replica list at their z_obs and true M500c (orange), the 638 real observations at
+their catalogue M500 (blue) and their matching mass (open circles, PSZ2 masses divided by 0.78). Right: for the 9,774
+views of the maximal and box lists as generated in the v1.0.1 trees, z_obs - z_snap against the change of M500c from
+500 rho_c(z_snap) to 500 rho_c(z_obs) of the same particles (median |dz| 0.055, 90th percentile 0.119; ln M change
+median +0.001, 5-95 per cent -0.062 to +0.073). The replica list has |dz| median 0.033, 90th percentile 0.088.
+Caveats: the halos above z = 0 are progenitors of z = 0-selected clusters ({doc}`samples`); the replica list fails
+gate P in mass.
+
+```{figure-inputs} samples
+```
+
+## closure
+
+```{image} figures/closure.png
+:width: 100%
+```
+
+M500_fit / M500_true of idealised clusters in exact hydrostatic equilibrium put through the whole chain: cool-core
+(cc) and non-cool-core (ncc) profiles, M500 = 2, 4, 8e14 Msun, z = 0.1 and 0.6, two seeds per cell. Left: the
+production fit (arm `v4sas`, the SAS source list of the cell) in four data modes; medians clean 0.970, AGN only 0.779,
+background only 0.921, real 0.845. Right: the clean cells fitted with the background fixed (as in production) and free
+(1.032). Grey band: the gate as first registered (1.00 +- 0.03 in every cell). Caveats: measured on the V4
+configuration before the release 1.1 instrument switches; 24 fits per mode; the gate was amended after these results
+({doc}`validation`). The image was made at commit 05ad75c from the V4 table; `fig_closure` has since been changed to
+draw the grid of release 1.1.3 (z = 0.06, 0.2, 0.5, three seeds, arm `v1`), so the next run of `doc_figures` will
+replace it.
+
+```{figure-inputs} closure
+```
+
+## hse_bias_fits
+
+```{image} figures/hse_bias_fits.png
+:width: 100%
+```
+
+The three masses of 43 mock views (development sample D1, fit group `v4s1`). Left: medians and 16-84 per cent of
+M_X / M_true, M_HSE / M_true and M_X / M_HSE inside 0.5, 0.8, 1 and 1.2 true R500c(z_obs); dashed: medians without the
+12 fits flagged by the QC rules. At R500c: 0.825, 0.866, 0.847 (all) and 0.835, 0.881, 0.931 (without flagged fits).
+Right: M_X / M_true at R500c against true mass, coloured by z_obs; open symbols are flagged fits. Caveats: V4
+configuration; 43 views selected for the development checks, not a population sample; the method bias of the closure
+test (about 15 per cent with a realistic background) is part of M_X / M_true and is not subtracted; the QC selection
+moves the method-bias median by 8 per cent.
+
+```{figure-inputs} hse_bias_fits
+```
+
+## hse_bias_truth
+
+```{image} figures/hse_bias_truth.png
+:width: 100%
+```
+
+The intrinsic hydrostatic mass inside R500c over the true mass for every halo-snapshot of the v1.0.1 trees (headline
+estimator: Barnes et al. 2021 with fitted slopes, non-star-forming gas, each cell's own mean molecular weight). Left:
+against M500c, running median and 16-84 per cent for TNG-Cluster (2,460 halo-snapshots, median 0.883) and TNG300 (742,
+median 0.914). Right: against z_snap. No X-ray fit enters. Caveats: the ratio is at the catalogue R500c(z_snap), not
+at z_obs; the TNG-Cluster halos above z = 0 are progenitors of z = 0-selected clusters; the two simulations cover
+different mass ranges.
+
+```{figure-inputs} hse_bias_truth
+```
+
+## realism
+
+```{image} figures/realism.png
+:width: 100%
+```
+
+How well a classifier tells a mock from the real observation it replicates. Left: C2ST AUC by feature group, one replica
+per donor, 465 against 465 (logistic regression and gradient boosting on the image statistics; logistic regression
+on DINOv3 CLS embeddings reduced to 2, 8 and 32 principal components); dashed: the proposed gate 0.75. Right: the AUC
+of each of the 17 image statistics alone, 194 against 194, with the donor's own observing conditions (grey) and with
+the conditions donor of release 1.1.1 (red); AUC > 0.5 means the statistic is higher in the mocks. Caveats: two
+development rounds before the final release 1.1.1 instrument (2026-10-21 and 2026-10-25), on donors that were used
+to develop the instrument model; the frozen evaluation on 84 untouched donors has not been run.
+
+```{figure-inputs} realism
+```
+
+## convergence
+
+```{image} figures/convergence.png
+:width: 100%
+```
+
+How much of the projected emission comes from gas outside a cube of half-side X R500c: 20 TNG-Cluster halos, three
+views each, 90th percentile over halos and views. Left: the fraction of the emission of the annuli inside R500c.
+Right: the emission from beyond X in each annulus inside X R500c, relative to the median XMM background of the donors.
+Dashed: the 1 per cent rule stated before the run; grey: the production cube (X = 4), where the fractions are 0.12
+per cent (left) and at most 0.62 per cent (right, annulus 1.5-2.5 R500c). Caveat: beyond the XMM field the literal
+rule fails (1.5-2.6 per cent of the background from structure beyond about 6 R500c), which no stored cutout holds.
+
+```{figure-inputs} convergence
+```
+
+## Pass 2: the images of a view and of its fit
+
+The examples below show the pass-2 products a model is trained on ({doc}`dev/ML_PLAN`) and the figures the
+pipeline draws of them. The first three are made by `doc_figures` from one view and one real observation; the
+last is a static copy. In every panel, every circle or ring is the R500 of the hydrostatic fit of that view or
+observation, never the true R500c ({doc}`dev/RULES`).
+
+### fit3d_mock
+
+```{image} figures/fit3d_mock.png
+:width: 80%
+```
+
+The figure of the node `viz.plot_fit3d` (`tngxmm viz fit3d`) for the pass-2 view
+`v1_flamingo_l1m8_pass2_extra-s078-h78979693-v5` (FLAMINGO L1_m8, snapshot 78, halo 78979693, view 5; observed at
+z = 0.12). The floor is the 0.5-2 keV count image the fit used, the three cameras summed on the fit's grid of 12
+arcsec pixels; the surface above it is the cluster model of the fit (convolved with the PSF, without background),
+its height the logarithm of the model surface brightness over 2.6 decades, with a wedge cut out so the image shows
+underneath. The dashed ring is the fitted R500 (846 kpc; fitted M500 = 1.8e14 Msun). The true M500c of this halo is
+3.0e14 Msun (panel a of the atlas below): the fit finds 60 per cent of it. Input: the layer
+file of the fit (`tngxmm massfit fit-layers`, format 2).
+
+```{figure-inputs} fit3d_mock
+```
+
+### fit3d_obs
+
+```{image} figures/fit3d_obs.png
+:width: 80%
+```
+
+The same figure for the real observation 0762870501 (z = 0.14, fit pixels of 8 arcsec, fitted M500 = 1.6e14 Msun,
+fitted R500 = 808 kpc, dashed ring), from the layer file the same code made of its fit. The figure takes a layer file
+of a mock and of an observation alike.
+
+```{figure-inputs} fit3d_obs
+```
+
+### network_images
+
+```{image} figures/network_images.png
+:width: 100%
+```
+
+The three images of the view `v1_flamingo_l1m8_pass2_extra-s078-h78979693-v5` that the network is given (decision
+of 2026-12-03, {doc}`dev/RULES`), each 640 x 640 pixels. Left: the merged 0.5-2 keV image over the full native
+field with the SAS sources masked and filled, logarithmic, white at the 99th percentile of the central 10 per cent
+of the field and black at the sky level of the detector rim (`tngxmm bank render-masked`). Middle: the same frame
+without the mask, its levels measured without the mask (`tngxmm bank levels --masking none`). Right: the residual significance of the fit, (data - model) over its error after
+smoothing by 2 fit pixels, resampled to 3 fitted R500 either side of the fit centre and clipped at -5 and +5 sigma
+(`tngxmm massfit residual-images`); the dashed circle is the fitted R500. About 10 per cent of the residual pixels
+of this view are at the clip. The two left panels carry no circle.
+
+```{figure-inputs} network_images
+```
+
+### Map atlas of one view (static example)
+
+```{image} figures/view_maps_atlas_example.png
+:width: 100%
+```
+
+A static copy, not made by `doc_figures`: the inputs are the thirteen map stores of the view's piece (about 90 MB
+each) or a projection of the halo from the FLAMINGO data service, too large to record and remake here. It is the
+figure of the node `analysis.plot_halo_maps` (`tngxmm sim plot-maps`, style `paper`, layout `atlas`,
+{py:mod}`tngxmm.viz.plot_view_maps`) for the same view, downscaled. (a) the masked mock image with contours of the
+intrinsic 0.5-2 keV surface brightness every 0.5 dex, the fitted and the true mass; (b)-(l) the maps of the
+simulation on the pixel grid of the mock ({doc}`sim-maps`): surface densities of the total mass, dark matter, gas
+and stars, Compton y, X-ray surface brightness, gas heated by the AGN in the last Gyr, spectroscopic-like
+temperature, line-of-sight velocity and its dispersion, metallicity; (m)-(p) four of them as contours on the mock
+in grey. The dashed circle in every panel is the fitted R500 of the view. This copy was drawn before the label of the circle
+in panel (a) was changed from `R500c` to the fitted radius.
+
+## The estimator: bias and scale of the total
+
+Three figures of the estimator of {doc}`dev/ML_PLAN`, made by `doc_figures` from the tables the nodes of stage `ml`
+wrote for five arms trained on the mock fits the QC flags keep (FLAMINGO L1_m8, pass 2). Four quantities are kept
+apart: M_HSE_mock and M_HSE_obs, the M500 of the hydrostatic fit of a mock view and of a real observation;
+M_Total_mock, the true total of the simulated halo inside 500 times the critical density at the observed redshift;
+and M_Total_obs, what an arm returns for a real cluster. None is a paper candidate yet.
+
+### estimator_two_biases
+
+```{image} figures/estimator_two_biases.png
+:width: 100%
+```
+
+The bias of an estimate of M_Total_mock on the cross-fitted training views and the validation views of the fits the
+QC flags keep (11,276 views of 1,639 halos; every prediction is for a view its models did not see), in
+six bins of equal number; error bars from a bootstrap of whole halos; the scatter of ln(estimate / M_Total_mock)
+in the legend. Left: estimate / M_Total_mock at a given M_Total_mock. Right: M_Total_mock / estimate at a given
+estimate. Grey: the hydrostatic fit itself; the arms read the fit and three image sets (blue), M_HSE and the redshift
+(red), two image sets alone (green), two image sets and the redshift (purple), three image sets and the redshift
+(ochre). The fit is low at a high true total (0.85 above 7e14 Msun) and far off at a given value of itself; every
+trained arm is right at a given estimate, on this population, and none is flatter than the fit at a given true
+total. Images alone are pulled most strongly towards the middle of the sample. Caveats: the validation
+views also stop the training and set the number of trees; the tree settings were fixed after an exploration that
+looked at validation scores; the mock views are not weighted to the population of the observations; the images are
+frames of fixed angular size with their noise, so "images" is not a scale-free shape. Made by
+`tngxmm ml bias` and `tngxmm viz two-biases`.
+
+```{figure-inputs} estimator_two_biases
+```
+
+### estimator_total_at_fixed_hse
+
+```{image} figures/estimator_total_at_fixed_hse.png
+:width: 60%
+```
+
+A total over the hydrostatic estimate of the same cluster, against that estimate; no estimator is involved. Blue:
+M_Total_mock / M_HSE_mock of the 11,276 training and validation mock fits the QC flags keep, median and 16th to 84th
+percentile. Points: the median of a literature quantity over M_HSE_obs for the real clusters that have it, in
+quantile bins, with bootstrap errors: weak lensing (CCCP, MENeaCS, LoCuSS, Weighing the Giants, one value per
+cluster), Planck M_SZ over 0.8, ACT DR6, and the published hydrostatic values of Lovisari et al. (2020) as the
+control that should sit near one. At 5e14 Msun the mocks are near 0.9 and the literature totals at 1.4 to 1.5.
+Caveats: M_HSE is in both axes, so every curve falls with it (a low M_HSE is more often a fit that scattered low);
+the comparison is the vertical gap at a given M_HSE, which assumes that the scatter of M_HSE_mock and of M_HSE_obs
+is alike and that the two samples have the same distribution of totals. They do not: the real clusters with a
+literature value are more massive than the mocks, and a review found that about half of the gap goes when the
+mocks are weighted to them ({doc}`dev/ML_PLAN`, "Review of 2026-12-07"); the hydrostatic control itself runs from
+1.15 to 0.78 across its bins. The lensing clusters are few and selected; M_SZ_Planck / 0.8 is an assumption of 2013, not a measurement;
+the ACT DR6 value is normalised to stacked lensing. Every literature value is re-expressed in the cosmology of
+the fits.
+
+```{figure-inputs} estimator_total_at_fixed_hse
+```
+
+### estimator_hydrostatic_scale
+
+```{image} figures/estimator_hydrostatic_scale.png
+:width: 75%
+```
+
+Ratios of a hydrostatic-scale mass to a total. Black: what the Planck cluster counts need to agree with the primary
+CMB. Red: published calibrations of the Planck (or a hydrostatic) mass against lensing. Grey, open: the value Planck
+2013 XX assumed, with its prior range. Blue circles: the hydrostatic bias of the simulated gas of FLAMINGO in its own
+papers (open: a range from groups to clusters, not an error). Diamonds: this work, arm `clean_fit_images`:
+M_HSE_mock / M_Total_mock of the mock fits (0.97), M_HSE_obs / M_Total_obs of the 239 real clusters with a literature
+value (0.94) and M_SZ_Planck / M_Total_obs of the 165 with a Planck value (1.07). Caveats: the three are for the
+fits the QC flags keep and for the unweighted mock population, which is less massive than the real clusters; with
+the mocks weighted to them a review found about 0.89, 0.87 and 0.98. The rows are not one
+estimand (numerators and denominators are in `obs/catalogue/published_mass_ratios.csv`, with the file and line of
+each source); where a paper gives a statistical and a systematic error they are added in quadrature; our three
+values are medians with bootstrap errors and no systematic term. The estimator is trained on FLAMINGO, whose own
+hydrostatic bias is 0.8 to 0.9, so it cannot return a ratio near 0.6.
+
+```{figure-inputs} estimator_hydrostatic_scale
+```
+
+## The map network and its flow
+
+Figures of the network from the frame of a fit to the projected mass ({doc}`dev/MAP_NET`), network D (bands, the
+auxiliary maps, seed 1) and its flow (run 2, turns and mirrors), made by the nodes `viz.plot_map_flow` and
+`viz.plot_map_m500` (`tngxmm viz map-flow`, `tngxmm viz map-m500`). Every map is log10 of the projected total mass
+density in Msun kpc^-2 on the flow's frame of +-2 fitted R500 (dashed circle: the fitted R500); every M500 of the
+network or the flow is a map deprojected by `tngxmm.ml.projected.cccp_solve`. The mock and observed inputs still
+differ, so the observed clusters are not results. What each figure draws is stored apart and released
+(`figure-data-pass2-2026-12-09`, {doc}`dev/pass2_run/figure_data/README`): the nodes `viz.map_flow_data` and
+`viz.map_m500_data` write it, the plotting nodes read only it, so the figures can be redrawn without the cluster.
+
+### flowchart_mocks
+
+```{image} figures/flowchart_mocks.png
+:width: 100%
+```
+
+How the mocks were made. Pass 1 observes one view of each of 5,000 FLAMINGO L1_m8 halos, all under one typical
+observation (0762440401: the most central of 547 in live times, Galactic column and particle background), and fits
+it: every halo gets a fitted M_HSE. There is no pairing in pass 1. Each halo is then paired with six real observations
+in its window of redshift and fitted M_HSE, the mass from mbproj2d on both sides with no catalogue mass and no bias
+factor (`tngxmm donors pair-projections --assignment least-used`); pass 2 observes the six projections of each halo
+under its six observations and fits them with the same code and switches as the observations (4,915 halos, 29,490
+views, 665 observations). Each box names the
+Kedro node that runs the step (dashed: a command without a node).
+
+### flowchart_map_flow_fitted
+
+```{image} figures/flowchart_map_flow_fitted.png
+:width: 100%
+```
+
+The map network and its flow on frames of fitted R500 (network D, flow run 2): the pairs, the U-Net, the flow of its
+residual, the deprojection of every drawn map, and the three checks of the posterior.
+
+### map_gallery_val
+
+```{image} figures/map_gallery_val.png
+:width: 100%
+```
+
+Twelve validation mock views, QC-kept and spread over M_Total_mock: the X-ray image the network reads, the simulation's
+total mass, the network's mean, three maps drawn from the flow, the spread of eight draws per pixel, and the M500
+posterior of 48 draws (median, 16-84 per cent) against M_Total_mock and M_HSE_mock.
+
+### map_gallery_obs
+
+```{image} figures/map_gallery_obs.png
+:width: 100%
+```
+
+The four observed clusters with a public lensing map that reaches the fitted R500: the SaWLens contours over the X-ray
+image (shape only: its normalisation is not settled), the maps as above, and the flow's M500 beside every M500 the
+catalogues give for the cluster (converted to the cosmology of the fits, with its quoted 1-sigma) and the mbproj2d fit
+of the observation.
+
+### map_calibration
+
+```{image} figures/map_calibration.png
+:width: 100%
+```
+
+Where M_Total_mock falls in its own posterior on 989 validation views (a calibrated posterior is flat at 1; here
+the 68 per cent interval holds 0.77 and the 95 per cent 0.97), the posterior half-width against mass beside the
+real scatter of its median and the quoted errors of CCCP, LoCuSS and ACT, and the half-width for the real clusters
+against the errors their lensing papers quote (statistical only).
+
+### map_m500_test
+
+```{image} figures/map_m500_test.png
+:width: 100%
+```
+
+ln(estimate / M_Total_mock) on 3,812 validation views for M_HSE_mock, the best estimator arm and the network map
+deprojected with the fit's own profile and as Hoekstra et al. (2015): distribution, scatter and median against mass.
+The estimator is the XGBoost + mixture-density arm with image features. `map_m500_test_cccp` is the same figure
+without the network map deprojected with the fit: mbproj2d, the estimator and the CCCP mass of the network map.
+
+### map_m500_flow_compare
+
+The M500 posteriors of several flows (`viz map-m500 --flow LABEL=TABLE`, the validation tables of
+`ml map-flow-m500`, best on the same views with `--views`) beside M_HSE_mock and the estimator, on the views where
+every estimate has a mass: the distribution of ln(estimate / M_Total_mock), and against M_Total_mock the scatter,
+the median and the share of true masses inside the 68 per cent interval. The table beside it says how many views
+each estimate had no mass for.
+
+### map_cylinder_vs_total
+
+```{image} figures/map_cylinder_vs_total.png
+:width: 100%
+```
+
+The mass of the simulation map in a cylinder through the whole cube over M_Total_mock: 1.29 with a scatter of 0.09
+about the halo centre, flat in mass and redshift; what the deprojection undoes.
+
+### domain_weights
+
+The fit-free weights of the training mocks (`ml.domain_weights`, `viz domain-weights`). Top: the redshift, the
+soft-band photon luminosity in 0.15-1 Mpc, the hardness and the concentration for all mocks, the weighted mocks and
+the observations; the weights were fitted on these, so agreement there shows that the weighting works. Bottom: the
+photon luminosity against the fitted M500 (the axis of the display only, measured alike on both sides; it takes no
+part in the weights), and the offset of each view from the 200 mocks nearest in mass and redshift. Observations with
+a conformal p-value below 0.01 are marked out of domain.
+
+## Figures that need data that do not exist yet
+
+| figure | what it needs | cost |
+|---|---|---|
+| instrument and background components of one view (cluster, sky, particle background, soft protons, AGN) | per-component replays of a stored view (`instrument.replay_views` with switches off); not stored by production | login node or one short node job, about 75 s per replay |
+| T-M of mocks and real clusters | spectroscopic temperatures of the real clusters measured like the mocks; only catalogue temperatures of unverified origin exist | a fit campaign on the real observations |
+| closure grid on the current configuration | `slurm/closure_grid.sh` on release 1.1.x | about 3 node-hours |
+| realism on held-out donors | the frozen evaluation (`slurm/realism_frozen.sh`) | one node |
+| emission share of the coarse low-resolution gas | production trees with the cube gas of release 1.1 | none beyond reading the trees, once they exist |
+
+The hydrostatic bias of the pass-2 population and the comparison of mock and real fits, listed here until the
+pass-2 fits existed, are the estimator figures above (`estimator_two_biases`, `ml.score_bias`, `ml.score_transfer`).
+
+## Figures made by the pipeline
+
+The figures above are made for these pages. The pipeline makes figures of its own products, one per fit or per
+view; what each shows is on the page of the node that makes it:
+
+* the figure of a finished fit (data, model, residuals, profiles), `viz.render_fits`, and the figure of a mock beside
+  the simulation it was made from, `viz.plot_mock_truth`: {doc}`pipelines/viz`;
+* the maps of the simulation on the pixel grid of a mock image, `analysis.plot_halo_maps`: {doc}`pipelines/analysis`
+  and {doc}`sim-maps`;
+* the image renders of the bank, plain and with the sources masked, `bank.render_bank` and
+  `bank.render_masked_bank`: {doc}`pipelines/bank`.
+
+Examples of the 3D fit figure, the three network images and the map atlas are in the section on pass 2 above; the
+figures of `viz.render_fits` and `viz.plot_mock_truth` have no example in the repository. The five `map_*.png` images and the two `flowchart_*.png` images of the section on the map network are made by
+`viz.plot_map_flow`, `viz.plot_map_m500` and `viz.plot_flowcharts`, not by `doc_figures`. Two more images in `docs/figures/`, `xsim_lx_m.png` and
+`lx_m_alternatives.png`, belong to the development records {doc}`dev/LX_CROSS_SIM` and
+{doc}`dev/LX_GAS_EXPLORATION` and are not made by `doc_figures`.
+
+## Core-excised luminosity and fitted mass
+
+Data written by `viz.lx_mass_data` and drawn by `viz.plot_lx_mass` (`tngxmm viz lx-mass`, module {py:mod}`tngxmm.viz.plot_lx_mass`) from the table
+of `photometry.measure_fit_lx` (`tngxmm photometry fit-lx`, module {py:mod}`tngxmm.photometry.fit_lx`). The
+luminosity is rest-frame 0.5-2 keV in the annulus 0.15-1 fitted R500, measured with the estimator of the fit seeds
+(SAS point sources masked on both sides, background outside the annulus) at the centre the fit was given; the mass is
+the mbproj2d fit on both sides (M_HSE_mock, M_HSE_obs). These replace the figure `lx_mass` of the v1.0.1 campaign,
+which drew the total luminosity inside R500 against the true mass on one side and the catalogue mass on the other.
+
+### fig_mass_lx_core_excised
+
+```{image} figures/fig_mass_lx_core_excised.png
+:width: 60%
+```
+
+M_HSE against the core-excised L_X for 28,821 pass-2 FLAMINGO mock fits and 775 XMM observations (flag ok, positive
+L_X and mass). Points at low opacity; lines and bands: median and 16-84 per cent of the mass in bins of 0.2 dex in
+L_X with at least 15 objects. Paper figure (single column).
+
+### scaling_in_domain
+
+```{image} figures/scaling_in_domain.png
+:width: 100%
+```
+
+The relation for the training and validation mocks (24,618 views; the test split is not read) and the 774 matched
+observations. Left: L_X E(z)^-c against M_HSE, with c = 2.26 the redshift slope of the mean relation of all mocks
+(`log10 L_X = 43.78 + 0.73 (log10 M/1e14 - 0.5) + 2.26 log10 E(z)`, fitted by `ml.match_population`); lines are
+medians in mass bins. Blue: the 10 mocks nearest in image score to each observation, the score being the log odds
+of the classifier mock against observation on the embedding components (`tngxmm.ml.population.domain_score`, out of
+fold with each observation and its views in one fold). Right: L_X above the relation of all mocks. All mocks
+-0.00 dex (scatter 0.16), mocks that look like observations +0.08 (0.26), observations +0.12 (0.23).
+
+### scaling_matched
+
+```{image} figures/scaling_matched.png
+:width: 100%
+```
+
+The same, with all mocks weighted to the observed population in image score, M_HSE, z and L_X offset (k = 100,
+`ml.match_population`) instead of the nearest in score. Weighted mocks +0.08 dex (scatter 0.17). The weights include
+the L_X offset, so the weighted mocks are close to the observations here by construction; the nearest-in-score set
+above is the one that does not read L_X.

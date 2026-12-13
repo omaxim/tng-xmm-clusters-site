@@ -1,0 +1,27 @@
+# sim
+
+```{eval-rst}
+.. automodule:: tngxmm.sim.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline sim`; catalog `conf/base/catalog/sim.yml`.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} sim
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} sim
+```
+
+## Nodes
+
+```{kedro-pipeline} sim
+```

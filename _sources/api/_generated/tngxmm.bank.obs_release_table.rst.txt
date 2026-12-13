@@ -1,0 +1,20 @@
+tngxmm.bank.obs\_release\_table
+===============================
+
+.. automodule:: tngxmm.bank.obs_release_table
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      LEVEL_COLUMNS
+      UNMASKED_COLUMNS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      observation_table
+      read_inputs
+   

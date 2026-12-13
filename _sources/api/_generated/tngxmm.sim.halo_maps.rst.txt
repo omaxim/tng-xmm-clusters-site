@@ -1,0 +1,49 @@
+tngxmm.sim.halo\_maps
+=====================
+
+.. automodule:: tngxmm.sim.halo_maps
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      GAS_FIELDS
+      XRAY_BAND
+      MAPS
+      SLICE_MAPS
+      STORE_MAPS
+      SLICE_THICKNESS_KPC
+      SLICE_HOT_MIN_K
+      HOT_MIN_K
+      TSL_MIN_KEV
+      Z_SUN
+      PACKED_LINEAR
+      STORE_FORMAT
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      create_map_store
+      decode_map
+      draw_view_maps
+      encode_map
+      fields_relpath
+      load_halo_fields
+      load_packed_maps
+      load_store_maps
+      main
+      mock_background
+      pack_maps
+      plot_halo_maps
+      plot_maps_of_index
+      plot_packed_views
+      project_halo_maps
+      quantity_maps
+      read_store_view
+      store_halo_maps
+      store_path
+      stream_fields
+      stream_halo_fields
+   

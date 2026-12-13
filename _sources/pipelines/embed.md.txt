@@ -1,0 +1,27 @@
+# embed
+
+```{eval-rst}
+.. automodule:: tngxmm.embed.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline embed`; catalog `conf/base/catalog/embed.yml`.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} embed
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} embed
+```
+
+## Nodes
+
+```{kedro-pipeline} embed
+```

@@ -1,0 +1,58 @@
+# viz
+
+```{eval-rst}
+.. automodule:: tngxmm.viz.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline viz`; catalog `conf/base/catalog/viz.yml`.
+
+## Figures
+
+`viz.render_fits` draws one figure per finished fit, `<stem>_v4.png`
+({py:func}`tngxmm.massfit.render_fit_v4.render_fit_v4`; the same as `tngxmm massfit render-fit-v4`). The fit is
+rebuilt from its own `result.json` and `provenance.json` and checked against them before anything is drawn. Row 1,
+0.5-2 keV: the data (counts of the three cameras summed, with the image normalisation of the bank), the best-fit
+analytical model surface on the same grid and stretch, and the residual significance (data minus the full model,
+over its error, smoothed by 2 pixels) in 0.5-2 keV and 0.5-12 keV. Row 2: the surface-brightness profiles in two
+bands (data, model with its 68 per cent band, cluster, background) and the residuals in annuli. Row 3: electron
+density, temperature and enclosed mass with 68 per cent bands; for a mock the true profiles and the intrinsic
+hydrostatic mass of the view are drawn on top. The profiles are saved beside the figure (`<stem>_v4_profiles.npz`).
+The command line has two more figures of a fit: `--slide` (data, model and residual for a talk) and
+`--truth-comparison` (the mass profile of a mock against its true and hydrostatic-truth curves).
+
+`viz.plot_mock_truth` draws one figure per fitted mock view, `mock_truth_<view_id>.png` and `.pdf`, and a Markdown
+table ({py:func}`tngxmm.viz.plot_mock_truth.plot_mock_truth`). Three panels: the mock EPIC image cropped to the true
+R500c, the intrinsic 0.5-2 keV surface brightness of the same gas rotated into the frame of the mock, and the
+cumulative mass profiles (X-ray fit with its 68 per cent band, intrinsic hydrostatic mass, true mass), with the
+estimands of `analysis.mock_fits` at the true R500c and at each curve's own crossing. Its style is
+`params:viz.mock_truth`. It is not part of `kedro run`, because its input comes from the `analysis` pipeline.
+
+`viz.plot_fit3d` draws one figure per fit named in `params:viz.fit3d.image_ids`, from the layer files of
+`analysis.fit_layers` (format 2): the count image the fit used as a floor, the cluster model of the fit above it
+as a surface whose height is the logarithm of its surface brightness, with a wedge cut out, and the fitted R500 as a
+dashed ring ({py:func}`tngxmm.viz.plot_fit3d.plot_fit3d`; `tngxmm viz fit3d` for one layer file). It needs no XSPEC.
+Examples for a pass-2 view and a real observation are on {doc}`/figures`.
+
+No example of the first two figures is in the repository yet. The figures of the simulation maps are drawn by
+{doc}`analysis`; the figures of these pages and of the paper drafts are made by `python -m tngxmm.viz.doc_figures`,
+not by a node ({doc}`/figures`). `tngxmm viz` itself only writes the pipeline flowchart (`--mermaid`, `--graphviz`).
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} viz
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} viz
+```
+
+## Nodes
+
+```{kedro-pipeline} viz
+```

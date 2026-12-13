@@ -1,0 +1,20 @@
+tngxmm.bank.pack\_frames
+========================
+
+.. automodule:: tngxmm.bank.pack_frames
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MASKS
+      PACK_INDEX
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      load_frames
+      pack_frames
+   

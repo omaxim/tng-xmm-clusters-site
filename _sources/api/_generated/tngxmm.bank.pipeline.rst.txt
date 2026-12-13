@@ -1,0 +1,34 @@
+tngxmm.bank.pipeline
+====================
+
+.. automodule:: tngxmm.bank.pipeline
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SEED_PHOTOMETRY_COLUMNS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      assign_donor_folds_node
+      attach_seed_photometry
+      build_manifest_node
+      convert_frames_to_mosaics
+      create_pipeline
+      filter_rows_node
+      measure_frame_levels_node
+      measure_unmasked_levels_node
+      obs_table_node
+      pack_frames_node
+      render_bank_node
+      render_masked_bank_node
+      render_unmasked_bank_node
+      select_sources
+      source_tables_node
+      view_catalogue_node
+      view_table_node
+   

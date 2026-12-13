@@ -1,0 +1,31 @@
+tngxmm.ml.calibration
+=====================
+
+.. automodule:: tngxmm.ml.calibration
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      INTERVALS
+      MAP_LEVELS
+      PIT_FLOOR
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      coverage
+      effective_number
+      ks_uniform
+      mixture_cdf
+      mixture_crps
+      mixture_nll
+      mixture_quantiles
+      posterior_scores
+      recalibrated_level
+      recalibrated_pit
+      recalibration_levels
+      weighted_quantile
+   

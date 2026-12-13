@@ -1,0 +1,10 @@
+# The node graph
+
+One box per node, grouped by pipeline; an arrow for every dataset one node writes and another reads, labelled with
+the dataset; cylinders are inputs that no node writes (the data package, the catalogue tables). The graph is drawn
+from the registry when the documentation is built, by the same function as `tngxmm viz --mermaid`
+(`tngxmm.viz.export_pipeline_graph.mermaid`), which writes this block into the README and {doc}`/dev/KEDRO`. The
+graph of one pipeline, with its links to the others, is at the top of the pipeline's page.
+
+```{kedro-full-graph}
+```

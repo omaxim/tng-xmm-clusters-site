@@ -1,0 +1,33 @@
+tngxmm.ml.projected
+===================
+
+.. automodule:: tngxmm.ml.projected
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      HSE_FORMAT
+      CYLINDER_RADII
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      add_hse_baselines
+      aperture_mass
+      aperture_weights
+      cccp_m500
+      cccp_m500_batch
+      cccp_solve
+      cylinder_masses
+      cylinder_table
+      dutton_c200_at_m500
+      fit_density
+      fit_projection_ratio
+      hse_baseline
+      map_m500
+      nfw_cylinder
+      profile_sigma
+   

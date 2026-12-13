@@ -1,0 +1,21 @@
+tngxmm.embed.embed\_views
+=========================
+
+.. automodule:: tngxmm.embed.embed_views
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      VIEW_MODEL_ID
+      VIEW_KINDS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      embed_image_table
+      embed_view_sets
+      image_table
+   

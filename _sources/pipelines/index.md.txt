@@ -1,0 +1,96 @@
+# The Kedro pipeline
+
+The pipeline is a Kedro project: every science step is a node of a registered pipeline, with declared input and
+output datasets (`conf/base/catalog/*.yml`) and parameters (`conf/base/parameters/pipeline.yml`,
+`certify.yml`). These pages are generated from the registry (`tngxmm.pipeline_registry.register_pipelines`) each
+time the documentation is built: the graphs, the node lists, the inputs, outputs and parameter values, and the
+docstrings of the node functions. A node added to the code appears here without an edit of the pages. The command
+and the production job given for each node come from the table "Nodes, commands and jobs" of {doc}`/dev/KEDRO`.
+
+## How to run a stage
+
+```bash
+kedro run                                             # every stage, in data-flow order
+kedro run --pipeline sim                              # one pipeline
+kedro run --pipeline sim --nodes sim.generate_views   # one node
+kedro run --pipeline sim --params preset=v1_flamingo  # another campaign preset
+kedro run --env realism --pipeline realism            # with the conf/realism overlay
+```
+
+The preset (`params:preset`, {doc}`/configuration`) is the only thing that changes between simulations; the graph
+is the same for all of them. Most nodes are thin wrappers around the function that a command of the `tngxmm` command
+line also calls, so a Kedro run and a production job write the same bytes; the node pages name that command where
+one exists. Production runs the commands in SLURM jobs on many workers ({doc}`/production`); a Kedro run of a node
+does the same work on a laptop or login node. The tables and the folders each stage writes are on {doc}`/data`.
+
+Each node carries a tag `env.<stack>`, the software environment it runs in (`sim`, `massfit` with XSPEC, `embed`),
+and a tag `cite.<key>` for every scientific reference, data set, instrument document and scientific code it
+implements or calls (general-purpose libraries are credited in the bibliography and not tagged).
+
+## The pipelines and how they connect
+
+An arrow is drawn where a dataset written by one pipeline is read by another; its label names up to two of the
+datasets. Rounded boxes are the extra pipelines, which `kedro run` leaves out. Click a box to open its page.
+
+```{kedro-overview-graph}
+```
+
+```{kedro-pipelines}
+```
+
+`__default__` (`kedro run`) is the sum of the stages of `tngxmm.STAGES` that have nodes, in data-flow order, less
+`viz.plot_mock_truth`, whose input comes from the `analysis` pipeline, and the nodes of the stage `ml` with
+`viz.plot_estimator`, whose inputs are named by parameters (`NOT_IN_DEFAULT`; {doc}`/dev/ML_PLAN`). Two stage nodes do nothing unless a parameter asks for them:
+`ingest.build_canonical_cubes` writes nothing while `params:ingest.cube_root` is null (the generation then reads the
+snapshots through the cube index files), and `instrument.replay_views` replays nothing unless a table of views is
+given (the `realism` environment gives one). The extra pipelines run on request: `validation` (the closure grid,
+about three node-hours), `analysis`, `certify`, `donor_tables`, `realism` and `setup` (the downloads of a machine away
+from the cluster).
+
+The node graph of the whole project, one box per node, is on {doc}`graph`; every node in one table is on
+{doc}`nodes`.
+
+## Inputs read outside the catalog
+
+`sim.generate_views` runs the whole per-view chain (gas, photons, instrument, photometry, truth) inside one node and
+reads these inputs from the data package and the site, not as Kedro datasets: the donor tables of the `donor_tables`
+pipeline (`donor_background.csv`, `donor_mos_background.csv`, `donor_qpb_corners.csv`, `donor_soft_ccd.csv`,
+`donor_nh_total.csv`, `donor_conditions.csv`) and the donor core offsets and active CCDs (`$TNGXMM_DATA/tables/`);
+the APEC tables and the reference emission tables; the XMM calibration files (`$CCF_PATH`) and responses; the
+simulation data through the cube index files or the canonical cubes (`runtime.cube_store`). The cubes of the
+simulations served over the network (FLAMINGO L1_m8, SIMBA, EAGLE) are streamed beforehand on a node with network
+access (`ingest.swift_remote`, `ingest.simba_remote`, `ingest.eagle_remote`; {doc}`/PIPELINE`, section 0); the
+ingest node checks that they exist, and with `ingest.stream_missing=true` it first streams the missing halos of
+FLAMINGO L1_m8. The real-data branch of the fit starts from fit-target tables built by
+`tngxmm massfit build-realfit-targets` (command line only; `massfit.real_fit_targets` is that table), the mock
+branch from the list of `tngxmm massfit build-fit-targets` (`massfit.fit_targets_input`), and `analysis` reads the
+fit directories named in its parameters.
+
+## Commands that are not nodes
+
+One-off builders, diagnostics and the steps of the pass-1 and pass-2 pairing are commands of the `tngxmm` command line
+without a node; {doc}`/dev/KEDRO` lists them after its table, and `tngxmm <group> --help` describes each.
+
+```{toctree}
+:maxdepth: 1
+
+graph
+nodes
+ingest
+sim
+instrument
+donors
+obs
+photometry
+massfit
+bank
+embed
+ml
+viz
+validation
+analysis
+certify
+donor_tables
+realism
+setup
+```

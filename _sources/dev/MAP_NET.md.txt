@@ -1,0 +1,375 @@
+# Maps of the projected mass from the X-ray frame
+
+The estimator of {doc}`ML_PLAN` returns one number per cluster. This page is about a network that returns a map:
+from the X-ray frame of a fitted cluster to the projected total mass and the projected dark matter, on the pixels
+of the frame. It is trained on the pass-2 mocks, for which the simulation maps exist on the pixels of the mock
+image (`docs/sim-maps.md`), and it can be run on the fitted observations by the same code. State: 2026-12-08: a
+first training, and a first look at five real clusters with a lensing map.
+
+## What exists already
+
+Map networks for clusters have been trained before, on idealised inputs (evidence ledger `ml.map_prior_art`,
+`docs/dev/REFERENCE_LEDGER.md` rows 58 to 61):
+
+| Work | Simulation | Inputs | Output | Real clusters |
+|---|---|---|---|---|
+| de Andres et al. (2024) | The Three Hundred, 5,041 halos, 146,189 maps | Compton-y, bolometric X-ray and stellar maps without noise, point sources or instrument | projected total mass density, 2 R200 across, 80 x 80 pixels; U-Net, L1 loss | none; no lensing |
+| Hsu et al. (2025) | HYPER, 6,233 clusters | noiseless SZ and bolometric X-ray maps | gas and dark-matter maps, 12.8 Mpc, 128 x 128; score-based diffusion | none; lensing named as a future input |
+| Denzel et al. (2026) | TNG50 galaxies | simulated column densities | other column densities; GAN and diffusion | none |
+| Ferragamo et al. (2023) | The Three Hundred | idealised Compton-y maps | 3D mass profiles, not a map | none |
+
+What this pipeline adds to that: the input is a mock XMM-Newton observation with the PSF, vignetting, exposure,
+background and point sources of a real pointing; the frame is set by the hydrostatic fit, the same fit for mocks
+and observations; the split is by halo track; and the fit itself gives the map a network has to beat.
+
+## The pairs
+
+`tngxmm ml map-pairs` (nodes `ml.build_map_pairs`, `ml.build_obs_map_pairs`; `tngxmm.ml.mappairs`) cuts every fit
+to a square of 2 fitted R500 either side of the fit centre, 128 pixels across, and writes one file per piece of
+the run:
+
+- **inputs**: six layers of the fit ({doc}`/pipelines/massfit`, `tngxmm.massfit.fit_layers`) on the frame: the counts,
+  the model, the smooth cluster of the model, the exposure, the fraction of each pixel the fit used, and the
+  residual significance. Counts are counts in a frame pixel.
+- **baselines**: the surface density of the NFW halo of the fit (its M_HSE, R500 and concentration), projected
+  over the depth of the simulation maps (4 R500 either side): once circular, once on ellipses with the axis ratio
+  and angle of the X-ray image inside the fitted R500. The X-ray image follows the potential, which is rounder
+  than the mass, so the elliptical map is expected to be too round; no factor is applied.
+- **targets** (mock views): the simulation maps of total mass, dark matter, gas and Compton y, averaged over the
+  frame pixels.
+
+`tngxmm ml map-hse` (`tngxmm.ml.projected.add_hse_baselines`) draws each hydrostatic fit itself on the frame: the
+median over the chain of the fit's total mass profile (the NFW halo given by M500 and the fitted concentration,
+plus the self-gravity of the gas, as `mass_profile_samples.npz` keeps it), turned into a density and projected over
+the same depth. Beyond the last radius of the saved profile (3,000 kpc) and inside the first, the fit's NFW halo
+continues it at the same density. On 40 fits the NFW map with M_HSE puts 2 to 5 per cent more mass inside
+0.25 R500 than the fit's own profile, and the same mass inside R500. The scores call this map `hse_fit`; the
+network still reads the NFW map as an input.
+
+The simulation map stores hold 0 outside the simulated cube (half-side 4 true R500). A frame reaches past it
+when the fitted R500 is well above the true one (a corner in 312 of 29,276 views, an edge in 81); every target is
+NaN where the total mass is not positive, since inside the cube there is always dark matter.
+
+`tngxmm ml cylinders` (`tngxmm.ml.projected.cylinder_masses`) sums the total-mass map of every mock view in
+cylinders, about the fit centre with 0.5 and 1 fitted R500 and about the halo centre with 0.5 and 1 true R500,
+through the whole depth of the cube: the mass a lensing map measures, and the one the network gives for a real
+cluster.
+
+`tngxmm ml map-m500` (node `ml.map_m500_obs`; `tngxmm.ml.projected.map_m500`) turns a network map into M500, as
+Hoekstra et al. (2015, Sect. 4.2.1) deproject lensing aperture masses: the projected mass inside the fitted R500
+times the ratio of sphere to cylinder of the cluster's own hydrostatic fit at that radius (the fit's median total
+mass profile projected 4 fitted R500 deep, as the simulation maps). So M500 = M_HSE x M_2D,map / M_2D,fit: the
+shape of the fit, the amplitude of the map. Ledger entry `ml.map_m500_deprojection`.
+
+`tngxmm ml map-add-targets` (`tngxmm.ml.mappairs.add_targets`) writes further simulation maps for pair files that
+exist, one file of the same name per pair file in another folder, on the same pixels; `--extra <folder>` of
+`map-train` and `map-cache` reads them as targets. The thirteen maps of the pass-2 store can so all be targets
+without rebuilding the inputs.
+
+Every R500 is the fitted one. A fit whose mass profile never reaches 500 times the critical density has no R500
+and no frame: 214 of the 29,490 mock fits and 4 of the 802 observations are left out for that reason.
+
+The simulation maps are on the pixels of the mock image, the layers on the binned and cropped grid of the fit.
+The centre of the fit model lies on the image pixel (`centre_x`, `centre_y`) of the view table, with the centre of
+a fit pixel at the centre of its block of image pixels. `tngxmm ml map-registration` checks this from the counts
+alone: it looks for the fit grid in the released counts image by cross-correlation.
+
+## The network
+
+`tngxmm ml map-train` (node `ml.train_map_net`; `tngxmm.ml.mapnet`) trains a U-Net (three halvings, 32 channels
+at full resolution, 1.9 million parameters at the default size) on frames binned to 64 pixels. It reads seven
+planes: log counts, log model counts, the residual, the used fraction, the circular NFW map of the fit, and two
+flat planes with the redshift and the fitted R500 in arcmin. It returns, for every pixel and target, the logarithm
+of the surface density and a variance, and is trained with the Gaussian likelihood per pixel (ledger
+`ml.map_network`).
+
+Two choices keep the fit as the starting point:
+
+- A surface density is in units of M_HSE / R500^2 of the fit. For a mock the target is the mass of the simulated
+  halo in a frame pixel over the fitted M_HSE_mock, per pixel area in fitted R500^2. For a real cluster the
+  prediction times M_HSE_obs / R500^2 is then a surface density in the distance scale of its fit.
+- The mass maps are learned as a correction to the circular NFW map, and the last layer starts at zero: a network
+  that has learned nothing returns the fit.
+
+Training stops at a time budget (`--minutes`), with a cosine learning rate in elapsed time, so it fits a laptop.
+Only the training and validation halos are read.
+
+## Scores
+
+`tngxmm.ml.mapnet.score_maps`, inside the fitted R500, for the network and for the two NFW maps of the fit:
+
+| Score | Meaning |
+|---|---|
+| `rms_dex` | root mean square of the difference of the log maps |
+| `aperture_ratio` | projected mass inside the fitted R500, estimate over truth; its scatter in ln |
+| `abs_dq`, `dpa_deg` | axis ratio (second moments) minus the true one; angle between the major axes |
+| `dcen_r500` | distance between the centroids |
+| `nonradial_r2` | share of the non-circular structure of the truth that the estimate has: 1 for the truth, 0 for any circular map, negative for structure in the wrong place |
+
+A target that is not a mass map (Compton y, X-ray brightness, temperature, metallicity, velocities) is learned as
+log10 of its value, or as the value itself for the two line-of-sight velocities, which change sign, and is
+standardised by its median and spread over the training views. The gas heated by AGN feedback in the last Gyr is
+a surface density of mass and is learned like the other mass maps. For these other targets
+`tngxmm.ml.mapnet.score_other` gives `rms_dex` (in the unit learned: dex, or km/s for a velocity) and
+`nonradial_r2`, for the network and for the median of the training views as a flat map.
+
+Errors of the medians are from a bootstrap of whole halo tracks.
+
+## First training (2026-12-08)
+
+One hour on 8 CPU threads of the login node (12,900 steps of 32 frames, about 18 passes over the 21,167 training
+views), 64-pixel frames, targets total mass and dark matter, every usable fit as a training row whatever its QC
+flags. Scores on the 3,844 validation views (279 halo tracks), medians inside the fitted R500, for the projected
+total mass:
+
+| Estimate | rms of the log map [dex] | projected mass, estimate / true | its scatter [ln] | abs. axis-ratio error | angle between major axes [deg] | non-circular structure |
+|---|---|---|---|---|---|---|
+| network | 0.145 | 0.97 | 0.14 | 0.05 | 10 | 0.41 |
+| NFW of the fit, circular | 0.225 | 0.93 | 0.31 | 0.16 | 45 | 0 |
+| NFW of the fit, X-ray axis ratio | 0.224 | 0.91 | 0.31 | 0.10 | 18 | 0.08 |
+
+The dark-matter map scores alike (rms 0.16 against 0.24 dex). The bootstrap errors of the medians are below 0.005
+in the first three columns and 0.3 degrees in the angle (`summary_val.csv`).
+
+By the state of the hydrostatic fit (the network, with the circular NFW map of the same fit in brackets):
+
+| Validation views | n | rms [dex] | projected mass, estimate / true | its scatter [ln] |
+|---|---|---|---|---|
+| fits the QC flags keep | 1,687 | 0.137 (0.202) | 0.98 (0.96) | 0.13 (0.24) |
+| fits the QC flags exclude | 2,157 | 0.151 (0.254) | 0.97 (0.88) | 0.15 (0.37) |
+| excluded by the outer-pressure flag alone | 191 | 0.161 (0.263) | 0.95 (0.70) | 0.17 (0.35) |
+| kept, concentration above 10 | 48 | 0.135 (0.284) | 0.97 (0.76) | 0.12 (0.17) |
+
+The QC flags were made for the fitted M_HSE. A map from the network is about as good for an excluded fit as for a
+kept one, because the network reads the image and the residual, not only the fit: where the fit is low by 24 to 30
+per cent (the last two rows), the network is low by 3 to 5.
+
+What these numbers are not: the saved state is the one with the lowest loss on 1,500 of the validation views, so
+the validation scores are slightly optimistic; one seed, one architecture, no search; the test halos are untouched.
+The maps of the network are smooth: it returns the shape, the centre and the level of the mass, not the small
+subhaloes of the true map.
+
+### The five clusters with a lensing map
+
+Projected mass inside the fitted R500 in 1e14 Msun (`tngxmm ml lensing` with the maps of the network; figures
+`tngxmm viz lensing-amplitude`, `tngxmm viz lensing-overlay`):
+
+| Cluster | NFW of the fit | network | SaWLens | second lensing model |
+|---|---|---|---|---|
+| Abell S1063 | 26.1 | 21.6 | 20.0 | |
+| Abell 2744 | 18.1 | 17.4 | 20.1 | |
+| MACS J0717 | 17.7 | 20.2 | 25.0 | 29.7 (CATS) |
+| Abell 370 | 4.5 | 7.9 | 16.0 | 18.0 (BUFFALO) |
+| MACS J1149 | 7.1 | 11.6 | 13.4 | |
+
+In four of the five the network moves from the hydrostatic fit towards lensing, in both directions (down for Abell
+S1063, up for MACS J0717, Abell 370 and MACS J1149); for Abell 2744 it stays with the fit, 13 per cent below
+SaWLens. It remains below lensing in the three mergers. The elongation of MACS J0717 along the south-east to
+north-west axis is in the map of the network as in the lensing map. This is five clusters selected as strong
+lenses, read with the caveats of the next section; a real cluster also differs from the mocks in ways the
+network has not been tested for ({doc}`ML_PLAN`, "Mocks against their observations").
+
+## On a laptop
+
+`tngxmm/ml/mapnet.py` runs by itself with numpy, pandas, h5py and torch. The release
+`map-pairs-pass2-2026-12-08` holds the 64-pixel pairs (3.7 GB), the file and the first model:
+
+```
+gh release download map-pairs-pass2-2026-12-08 -R omaxim/tng-xmm-clusters -D pairs64
+python pairs64/mapnet.py train --pairs pairs64 --out net --bin 1 --minutes 90
+python pairs64/mapnet.py predict --model net/model.pt --pairs pairs64/map_pairs64_obs.h5 --out net/maps_obs.h5 --bin 1
+```
+
+## A posterior of the map and of M500 (2026-12-09)
+
+`tngxmm ml map-flow-train` learns the distribution of what the network leaves, truth - mean of the total-mass map,
+given the frame; `tngxmm ml map-flow-m500` draws 200 maps per view and deprojects each as Hoekstra et al. (2015)
+(the CCCP variant of `map-m500`), so a cluster gets an M500 posterior instead of a point (ledger `ml.map_flow`).
+The residual is binned to 64 pixels and written in its first 128 principal components, which hold 82 per cent of
+its variance; the small scales outside them are not modelled. Network D's residual is 0.237 dex on the views it
+was trained on and 0.249 dex on the validation views, so the flow learns from residuals close to those of new
+clusters.
+
+The first run (8 layers, 256 hidden, no augmentation or dropout) overfitted after 750 steps and kept a nearly
+untrained state; its intervals were too wide (68 per cent interval holding 85 per cent of the truths). The second
+(settings `ml.map_flow`; turns and mirrors, dropout 0.2, weight decay 1e-3; best at 12 of 60 minutes on one A100,
+then sampling 1,000 validation views and 798 observations in 25 minutes) gives on the validation views:
+
+| | all (989) | QC-kept (436) |
+|---|---|---|
+| 68 % interval holds M_Total_mock | 0.77 | 0.78 |
+| 95 % interval holds M_Total_mock | 0.97 | 0.99 |
+| median half-width of the 16-84 % range [ln] | 0.140 | 0.135 |
+| posterior median / M_Total_mock, its scatter [ln] | 0.953, 0.112 | 0.955, 0.100 |
+| point CCCP from the mean map, same views | 0.946, 0.105 | 0.955, 0.099 |
+
+The posterior is somewhat conservative (wider than its real error) and nearly the same width for every view; its
+median is as good as the point estimate and carries the same 5 per cent low offset of the deprojection. On the real
+clusters with a weak-lensing mass (86 clusters, 160 masses from CCCP, CCCP + MENeaCS, LoCuSS and WtG) the median
+half-width is 0.14 against a median quoted error of 0.23, which is statistical only; the mock-to-observation shift
+of the inputs still stands between these widths and a result. Figures: `onepagers/map_net_2026-12-08/flow/` of
+the workspace.
+
+## From a map to M500
+
+The network gives a map of projected mass; M_Total_mock and the catalogue masses are spherical M500. A cylinder through
+the simulated cube holds on average 1.29 times M500, with a scatter of 0.09 in ln (true cylinder about the halo
+centre), so every comparison goes through a deprojection. There is one implementation,
+`tngxmm.ml.projected.cccp_solve`, the method of Hoekstra et al. (2015, Sect. 4.2.1) for lensing aperture masses: the
+NFW halo with the concentration of Dutton & Maccio (2014) whose projected mass inside its own r500, through 4 of its
+r500 either side (the depth of the simulation maps), equals the map's in that circle; the outermost such radius
+(ledger `ml.map_m500_deprojection`). It reads nothing of the fit but its centre, redshift and pixel scale. It is
+used by:
+
+* `ml.map_m500_val` and `ml.map_m500_obs` (`tngxmm ml map-m500`, `projected.map_m500`): the network's mean map of
+  every validation view and every observation, with the truth beside the mocks; the same table also has the second
+  deprojection, with each cluster's own hydrostatic profile (`m500_net`);
+* `ml.map_flow_m500_obs` (`tngxmm ml map-flow-m500`, `mapflow.sample_m500`): every map drawn from the flow, the
+  posterior of M500.
+
+Until 2026-12-09 the one-map and the many-map cases were two pieces of code (a root search, and a table on a grid);
+they are now the same function, the one-map case refining the root of the grid exactly. On 298 validation maps the
+result is that of the old code within 1.2e-4 in ln M500.
+
+## Augmentation (2026-12-09)
+
+The augmentations of the ERGO-ML X-ray paper (Chadayammuri et al. 2024, Sect. 2.3; `--augment ergoml_geometric`
+and `ergoml` of `map-flow-train`) were tried on the flow, same settings, same 1,000 validation views:
+
+| Augmentation | 68 % interval holds | 95 % holds | half-width [ln] | median / M_Total_mock | scatter [ln] |
+|---|---|---|---|---|---|
+| turns and mirrors | 0.77 | 0.97 | 0.140 | 0.953 | 0.112 |
+| zoom, rotation, shift, flips | 0.90 | 0.99 | 0.239 | 0.909 | 0.120 |
+| the same plus blur, noise, clipping | 0.83 | 0.99 | 0.266 | 0.866 | 0.135 |
+
+The frame is defined by the fit centre and the fitted R500; a shifted or zoomed frame is one the flow never meets,
+and it grows wider to cover them. The ERGO-ML moves are not used (ledger `ml.map_flow_augmentation`). What is
+used: the eight turns and mirrors, and two physical copies of every training view made once by
+`tngxmm ml augment` (node `ml.augment_views`, `tngxmm.ml.augment`), in the environment of the fits:
+
+* `thin`: the view at the exposure of a donor observation shorter than its own, drawn at random (median factor
+  0.59): the integer counts of the fit grid and of the four band images thinned photon by photon, model, cluster,
+  surface and exposure scaled, the significance computed again. The fit stays the full-depth one.
+* `mask`: the fit layers rebuilt from the stored chain and best sample with the SAS sources masked only above a
+  DET_ML drawn between 10 (the fit's threshold) and 100, uniform in log: fainter sources let through. The lists
+  hold only sources above 10.
+
+With f = 1 and DET_ML = 10 both copies give back the stored inputs (largest difference 4e-6, bands identical;
+`tngxmm ml augment --check`). One CPU node with 48 workers makes the copies of the 21,167 training views; each
+worker is replaced after 40 fits, as the rebuild's caches grow (64 workers ran out of 240 GB).
+
+## Out-of-domain score (2026-12-09)
+
+`tngxmm embed frames` (node `embed.embed_frames`, `tngxmm.embed.frames`) cuts the frame of the network from the
+source-masked render (+-2 fitted R500, 128 pixels) and embeds it with DINOv3 ViT-S/16 in each of the eight
+orientations; `tngxmm ml ood` (node `ml.ood_scores`, `tngxmm.ml.ood`) gives every observation the out-of-domain
+score of Eisert et al. (2024) against the training views, the orientations averaged (ledger `ml.ood_score`).
+The frame was chosen over the full field (the release embeddings) on all training and validation views:
+
+| Check | frame | full field |
+|---|---|---|
+| ln M_Total of the 8 nearest training views, scatter | 0.327 | 0.352 |
+| rank of the paired observation (median of 797) | 42 | 70 |
+| observations above 1.2 against the high- / low-redshift third of the mocks | 0.42 / 0.50 | 0.22 / 0.08 |
+| observations above 1.2 against all training views | 0.020 | 0.010 |
+
+A turn of the frame moves its embedding nearly as far as the nearest other view, so the eight copies are kept.
+The score does not see mass: each image is normalised by itself. 16 observations score above 1.2; numbers quoted
+for real clusters leave them out (Eisert et al. 2026, Sect. 2.4.4).
+
+## Pairs that need no fit (2026-12-09)
+
+The network of the pairs above leans on the fit three times: the frame is cut to the fitted R500, six of its input
+planes are layers of the fit, and the maps are learned in units of M_HSE / R500^2 as a correction to the fit's NFW
+map; a failed fit takes the map with it. `tngxmm ml fitfree-pairs` (nodes `ml.build_fitfree_pairs`,
+`ml.build_obs_fitfree_pairs`, `tngxmm.ml.fitfree`) writes pairs that need none of it: a frame of +-2 Mpc about the
+centre the fit was given (fixed in every fit, so not a fit result), the counts and exposure of the four SAS bands as
+the inputs, the 13 simulation maps in their own units as targets. The fit enters only as auxiliary targets: its
+model, smooth cluster, used fraction and residual significance on the same frame, and its M500, R500 and c200
+(ledger `ml.map_fitfree_frame`). A network can then learn from the fit in training and be applied without one, and
+M500 still comes from the deprojection of Hoekstra et al. (2015), which needs only the centre, z and the pixel.
+
+On 48 mock views the 0.5-2 keV counts inside +-2 fitted R500 of the new frame agree with those of the fitted-R500
+frame within 2 per cent. Three arms will tell whether it is better: network D, fit-free, fit-free with the
+auxiliary targets.
+
+`load_pairs` reads these files with `tngxmm.ml.fitfree.load_fitfree`, so `ml map-train`, `ml map-predict` and the
+scores run on them unchanged: the inputs are the planes of `FITFREE_FEATURES` (counts of all bands, depth, z,
+coverage, and per band the counts and relative exposure), a mass map is log10 of the surface density in units of
+1e8 Msun kpc-2 against a reference plane of 0, the layers of the fit are targets named `fit_model`, `fit_cluster`,
+`fit_used` and `fit_sig` (NaN where the fit failed), and radii of the scores are in Mpc (`half_r500` holds the half-width
+of the frame in Mpc, `frame` = `fitfree_kpc`). The scores compare the network with the truth only: the fit's maps
+have no place on this frame.
+
+## Run 3: the augmented copies in training (2026-12-09)
+
+`ml map-train --copies <folder>` (`params:ml.map_net.copies_dir`, `copy_prob`) reads the thinned and the masked
+copies of `tngxmm ml augment` (`mapnet.load_copies`) and draws a training view as one of its copies with probability
+`copy_prob`, before its turn or mirror; the validation views are read as they are. The thinned copy replaces every
+plane computed from counts and exposure, the masked one the four planes of the fit layers.
+
+## The release of the 128-pixel pairs
+
+`tngxmm ml pack-pairs` (node `ml.pack_pairs`) writes the mock pairs of one split as parts of 1,400 views, each a
+complete pair file with all 13 targets (the six of `map-add-targets` merged), which `load_pairs` reads as it is.
+Release `map-pairs128-pass2-2026-12-09` (`docs/dev/pass2_run/map_pairs128/README.md`): 16 training, 3 validation
+and 4 test parts and the observations; every part was checked against GitHub's sha256 before its local copy was
+removed.
+
+## Lensing maps of real clusters
+
+A network trained on simulation truth can be looked at from outside on the few real clusters that have a published
+lensing map: lensing measures the projected total mass, the quantity the network returns.
+`tngxmm ml lensing` (node `ml.compare_lensing`, `tngxmm.ml.lensing`) brings a convergence map to the frame of the
+fit and turns it into a surface density, Sigma = kappa x Sigma_crit, with the source redshift the map is scaled
+to; the mass in a frame pixel is the surface density times the pixel area in the distance scale of the fit. No
+lensing value enters the training or a score.
+
+Public maps that reach the fitted R500 exist for five of the fitted clusters (search of 2026-12-08): Abell 2744,
+Abell 370, Abell S1063, MACS J0717.5+3745 and MACS J1149.5+2223, all Hubble Frontier Fields. No pointed
+weak-lensing programme has released its maps. The products and their normalisation (ledger `ml.lensing_comparison`,
+`docs/dev/REFERENCE_LEDGER.md` rows 66 to 70):
+
+| Product | Lensing | Scaled to | Field |
+|---|---|---|---|
+| SaWLens (J. Merten) | strong + weak, grid of 25 arcsec outside the core | the source redshift of the header, 9 | 20 to 25 arcmin |
+| CATS v4.1 (Lenstool) | strong; the outskirts are an extrapolation | D_LS / D_S = 1 | 5 to 13 arcmin |
+| BUFFALO, Abell 370, model B1 | strong in the core, weak-lensing grid outside | D_LS / D_S = 1 | 12 arcmin |
+
+The conversion reproduces what the authors of the maps published, in their cosmology (h = 0.7): 2.19e14 Msun
+inside 200 kpc of the mass peak of the CATS map of Abell 2744 (published 2.162 +- 0.005e14, Jauzac et al. 2015),
+1.77e14 for MACS J1149 (1.840 +- 0.006e14, Jauzac et al. 2016), and 1.68e15 inside 1.3 Mpc of the SaWLens map of
+Abell 2744 (1.8 +- 0.4e15, Merten et al. 2011). The public maps are later versions of the published models.
+
+Two models of one cluster are kept side by side, never averaged: the mean convergence of SaWLens over the CATS or
+BUFFALO model, in annuli of 0-30, 30-60, 60-120 and 120-200 arcsec about the fit centre, is 0.98, 0.80, 0.62, 0.46
+(Abell 2744), 0.72, 0.86, 0.66, 0.58 (MACS J0717) and 0.68, 0.93, 0.77, 0.67 (Abell 370), where the normalisation
+alone would give 0.87, 0.78 and 0.84. The projected masses inside a radius agree better.
+
+Projected mass inside fractions of the fitted R500, in 1e14 Msun, from the lensing models and from the NFW halo of
+the hydrostatic fit (M_HSE_obs, R500 and concentration of the fit, projected over 4 R500 either side):
+
+| Cluster | Estimate | 0.25 R500 | 0.5 R500 | R500 |
+|---|---|---|---|---|
+| Abell S1063 | NFW of the fit | 5.7 | 13.2 | 26.1 |
+| | SaWLens | 5.1 | 9.6 | 20.0 |
+| | CATS | 4.7 | | |
+| Abell 2744 | NFW of the fit | 3.5 | 8.5 | 18.1 |
+| | SaWLens | 4.1 | 9.7 | 20.1 |
+| | CATS | 4.4 | 14.0 | |
+| MACS J0717 | NFW of the fit | 3.7 | 8.8 | 17.7 |
+| | SaWLens | 5.3 | 13.9 | 25.0 |
+| | CATS | 4.9 | 14.7 | 29.7 |
+| Abell 370 | NFW of the fit | 1.8 | 3.1 | 4.5 |
+| | SaWLens | 3.0 | 7.6 | 16.0 |
+| | BUFFALO | 3.2 | 7.7 | 18.0 |
+| MACS J1149 | NFW of the fit | 1.8 | 3.9 | 7.1 |
+| | SaWLens | 3.3 | 7.1 | 13.4 |
+| | CATS | 2.6 | 6.4 | |
+
+An empty cell is a map that does not cover the circle. What limits the reading: the five are among the strongest
+lenses known, which favours mergers and clusters elongated along the line of sight; lensing integrates the whole
+line of sight; the fit of Abell 370 (M_HSE_obs = 3.8e14 Msun with a concentration of 13) and that of MACS J1149
+(excluded by the QC flags) are poor; and the level of a lensing map far from the core is uncertain. The five are
+an illustration on real data, not a measurement of a mean ratio.
+

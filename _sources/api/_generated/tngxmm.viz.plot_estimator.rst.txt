@@ -1,0 +1,21 @@
+tngxmm.viz.plot\_estimator
+==========================
+
+.. automodule:: tngxmm.viz.plot_estimator
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      BEFORE
+      AFTER
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      half_width
+      interval_coverage
+      plot_estimator
+   

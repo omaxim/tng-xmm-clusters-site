@@ -1,0 +1,48 @@
+# bank
+
+```{eval-rst}
+.. automodule:: tngxmm.bank.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline bank`; catalog `conf/base/catalog/bank.yml`.
+
+## Images
+
+The bank makes two kinds of image of every mock view and real observation, both PNG with the `inferno` colour map
+and a logarithmic stretch, both from the merged 0.5-2 keV counts of the three EPIC cameras.
+
+* `bank.render_bank` ({py:func}`tngxmm.bank.render_bank.render_bank`): the renders the embeddings of the `embed`
+  stage read (`png_rgb_inferno`, 500 x 500, and `png640_rgb`, 640 x 640, a centre crop after the stretch). The
+  stretch is set per image: white at the 99th percentile of the log counts of the core, black 0.25 dex below the
+  background level of the outer frame. Point sources are not masked.
+* `bank.measure_frame_levels` and `bank.render_masked_bank` ({py:mod}`tngxmm.bank.render_masked`): the image shown
+  to a network or in a gallery under the rule of 2026-12-03 ({doc}`/decisions`): the full native field of 648 x 648
+  pixels of 4 arcsec, nothing cropped, recentred or resampled; the sources of the SAS list masked and filled from a
+  ring about each (except those inside the protected core); smoothed by 1.5 pixels; white at the 99th percentile of
+  the central 10 per cent of the field, black at the sky level of the rim of the coverage (`png648_masked_rgb`, and
+  its central 640 x 640, `png640_masked_rgb`). The command line also renders the same recipe without masking
+  (`tngxmm bank levels --masking none`); no node does.
+
+The masked renders are not in the bank manifests: the manifests, the filter and the embeddings start from the
+renders of `bank.render_bank`. The masked and the unmasked render of one pass-2 view are shown on {doc}`/figures`
+(section on pass 2); the pass-2 images and the function that normalises them are released with {doc}`/releases`.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} bank
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} bank
+```
+
+## Nodes
+
+```{kedro-pipeline} bank
+```

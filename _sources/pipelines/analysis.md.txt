@@ -1,0 +1,48 @@
+# analysis
+
+```{eval-rst}
+.. automodule:: tngxmm.analysis.pipeline
+   :noindex:
+   :no-members:
+```
+
+`kedro run --pipeline analysis`; catalog `conf/base/catalog/analysis.yml`.
+
+## Figures
+
+`analysis.plot_halo_maps` draws the maps of the simulation on the pixel grid of each mock view
+({py:func}`tngxmm.sim.halo_maps.plot_maps_of_index`; the same as `tngxmm sim plot-maps`). The default style,
+`paper`, is the journal figure of {py:mod}`tngxmm.viz.plot_view_maps`, in two layouts: `atlas`, every map with its
+own colour bar plus the mock image with the intrinsic X-ray contours and a row of overlays; `hero`, a large mock panel
+with the contours of one map beside a small grid of chosen maps. Files: `<sim>_<snap>_<halo>_view<k>_<layout>.png`
+and `.pdf`. The style `plain` draws every map alone and as contours on the mock image (PNG only). The window is
+centred on the halo and sized by the fitted R500 of the view, so the node needs a fit table (`params:analysis.overlay.fits`:
+by default the `fit_results.csv` of the run, or a released table such as `results_pass2.csv`). The maps and their
+units are described on {doc}`/sim-maps`. An example atlas of one pass-2 view is on {doc}`/figures` (static copy).
+
+## Fit layers
+
+`analysis.fit_layers` rebuilds each finished fit from what it stored (nothing is fitted again) and writes one layer
+file per fit: the image the fit used, the model, the cluster surface, the exposure and the residual significance on
+the fit's grid ({py:mod}`tngxmm.massfit.fit_layers`). `analysis.residual_images` turns the residual into the
+640 x 640 image the network sees, under `params:bank.bank_root`; `analysis.pack_fit_layers` writes the files of a
+release. The layer files and the residual of the pass-2 run are described in {doc}`/dev/pass2_run/layers/README`;
+examples of the 3D figure of a fit and of the three network images are on {doc}`/figures`.
+
+## Graph
+
+The nodes of the pipeline, with the datasets it takes from other pipelines or the data package (left)
+and the ones other pipelines read (right).
+
+```{kedro-pipeline-graph} analysis
+```
+
+## Nodes at a glance
+
+```{kedro-pipeline-summary} analysis
+```
+
+## Nodes
+
+```{kedro-pipeline} analysis
+```

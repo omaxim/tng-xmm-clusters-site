@@ -1,0 +1,25 @@
+tngxmm.ml.augment
+=================
+
+.. automodule:: tngxmm.ml.augment
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      build_copies
+      compare_with_pairs
+      det_ml_draws
+      masked_layers
+      rec_group
+      thin_factors
+      thin_layers
+      training_tasks
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      CopyTimeout
+   

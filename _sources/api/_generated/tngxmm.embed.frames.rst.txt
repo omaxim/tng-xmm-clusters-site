@@ -1,0 +1,24 @@
+tngxmm.embed.frames
+===================
+
+.. automodule:: tngxmm.embed.frames
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      RENDER_CROP
+      FRAME_NPIX
+      FRAME_HALF_R500
+      RENDER_PIX_ARCSEC
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      embed_frames
+      frame_rgb
+      frame_tables
+      render_value
+   

@@ -1,0 +1,43 @@
+tngxmm.ml.pipeline
+==================
+
+.. automodule:: tngxmm.ml.pipeline
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      add_map_targets_node
+      augment_views_node
+      build_fitfree_pairs_node
+      build_map_pairs_node
+      build_mock_table_node
+      build_obs_fitfree_pairs_node
+      build_obs_map_pairs_node
+      build_obs_table_node
+      compare_lensing_node
+      compare_literature_node
+      create_pipeline
+      cylinder_masses_node
+      domain_weights_node
+      fit_anchors_node
+      fit_posterior_node
+      map_flow_m500_obs_node
+      map_hse_node
+      map_m500_obs_node
+      map_m500_val_node
+      match_population_node
+      mock_intrinsic_bias_node
+      ood_scores_node
+      pack_pairs_node
+      pd_files
+      predict_obs_maps_node
+      predict_observations_node
+      score_bias_node
+      score_map_net_node
+      score_transfer_node
+      summarise_arms_node
+      train_map_flow_node
+      train_map_net_node
+   

@@ -1,0 +1,39 @@
+tngxmm.viz.plot\_map\_flow
+==========================
+
+.. automodule:: tngxmm.viz.plot_map_flow
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      LITERATURE
+      LENSING_SHORT
+      KIND_COLOUR
+      MASS_CMAP
+      LENS_COLOUR
+      DRAW
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      augmentations_data
+      calibration_data
+      calibration_table
+      draw_augmentations
+      draw_calibration
+      draw_gallery_mocks
+      draw_gallery_obs
+      draw_gallery_obs_figures
+      draw_lensing_on_flow
+      gallery_data
+      gallery_mocks_data
+      gallery_obs_data
+      lensing_field
+      plot_augmentations
+      plot_calibration
+      plot_gallery_mocks
+      plot_gallery_obs
+   

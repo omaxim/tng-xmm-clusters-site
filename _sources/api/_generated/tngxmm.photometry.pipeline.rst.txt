@@ -1,0 +1,19 @@
+tngxmm.photometry.pipeline
+==========================
+
+.. automodule:: tngxmm.photometry.pipeline
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      create_pipeline
+      lx_cex_by_image_node
+      measure_fit_lx_node
+      measure_mock_lx_node
+      mock_apertures_node
+      obs_apertures_node
+      recentre_observations_node
+      remeasure_campaign_lx_node
+   

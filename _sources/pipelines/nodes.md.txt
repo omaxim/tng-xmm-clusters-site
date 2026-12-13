@@ -1,0 +1,8 @@
+# Every node
+
+All nodes of all registered pipelines, in the order of the pipelines and, within one, in execution order. The node
+name links to its section on the page of its pipeline; the function to its API entry; the command line is the one
+of {doc}`/dev/KEDRO` that does the same step.
+
+```{kedro-node-index}
+```

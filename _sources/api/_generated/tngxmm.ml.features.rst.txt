@@ -1,0 +1,35 @@
+tngxmm.ml.features
+==================
+
+.. automodule:: tngxmm.ml.features
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SCALARS
+      NOT_FEATURES
+      RANGE_PERCENTILES
+      CATEGORICALS
+      DEFAULT_SETS
+      KEYS
+      TRUTH_PATTERNS
+      N_COMPONENTS
+      ARM_ROWS
+      ARM_TARGETS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      arm_table
+      check_no_truth
+      estimator_table
+      fit_feature_meta
+      load_embeddings
+      load_meta
+      outside_range
+      save_meta
+      to_matrix
+   

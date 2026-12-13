@@ -1,0 +1,28 @@
+tngxmm.ml.anchors
+=================
+
+.. automodule:: tngxmm.ml.anchors
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      ANCHOR_COLUMNS
+      SEARCH_PATIENCE
+      PROBE_PATIENCE
+      SEARCH_TREES
+      PROBE_TREES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      fit_anchors
+      group_folds
+      point_scores
+      predict_anchor
+      save_anchors
+      search_params
+      seeded_groups
+   
